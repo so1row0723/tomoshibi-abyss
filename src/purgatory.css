@@ -1,0 +1,149 @@
+/*
+ * 深淵の煉獄（超ハードモード）だけの見た目。各幕の景色は、もとの世界の CSS がそのまま効く。
+ * ここにあるのは、禁断のゲート・火の粉のとばり・神話の王冠・タイトルのオーラ。
+ */
+
+/* ---------- 禁断のゲート（出航の支度） ---------- */
+/* 6つの世界を、3つずつ2段に並べる。狭い画面では2つずつ */
+.world-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (width < 40rem) {
+  .world-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.choice-purgatory {
+  --own: #ff4a2a;
+  border-color: #b3241a;
+  color: #ff8a5c;
+  background: linear-gradient(transparent 20%, rgb(255 90 20 / 0.5)), radial-gradient(90% 70% at 50% 100%, #ff5a1e, transparent), #2a0309;
+  animation: gate-burn 1.6s ease-in-out infinite alternate;
+}
+.choice-purgatory:hover,
+.choice-purgatory:has(:checked) {
+  border-color: #ffb03e;
+  background: linear-gradient(transparent 10%, rgb(255 130 30 / 0.6)), radial-gradient(100% 90% at 50% 100%, #ff6a1e, transparent), #48060c;
+}
+.choice-purgatory .font-display {
+  color: #fff0dc;
+  text-shadow: 0 0 5px #4a0008, 0 1px 3px black;
+}
+@keyframes gate-burn {
+  from {
+    box-shadow: 0 0 8px rgb(255 60 20 / 0.45), inset 0 -6px 14px rgb(255 120 30 / 0.3);
+  }
+  to {
+    box-shadow: 0 0 24px rgb(255 60 20 / 0.95), inset 0 -14px 26px rgb(255 150 40 / 0.6);
+  }
+}
+.gate-sealed .gate-lock {
+  width: 2rem;
+  color: #a86a64;
+}
+.gate-sealed:active .gate-lock {
+  transform: scale(0.92);
+}
+
+/* ---------- 煉獄にいる間 ---------- */
+.purgatory-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(115% 105% at 50% 42%, transparent 58%, rgb(140 10 12 / 0.5) 88%, rgb(60 0 10 / 0.75));
+}
+.ember {
+  position: absolute;
+  bottom: -12px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffc25a;
+  box-shadow: 0 0 8px 2px #ff5a1e;
+  animation: ember 8s linear infinite;
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  55% {
+    transform: translate(16px, -36dvh);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-12px, -62dvh) scale(0.4);
+  }
+}
+
+/* 玉座へ引きずり込まれる渦も、赤黒くする */
+body:has(.purgatory-veil) .sky-warp-dark {
+  background: radial-gradient(circle, #0c0204 14%, #a01a14 46%, #1c0206);
+}
+body:has(.purgatory-veil) .sky-warp-dark .sky-warp-rays {
+  background: repeating-conic-gradient(rgb(255 120 50 / 0.42) 0 7deg, transparent 11deg 18deg, rgb(255 120 50 / 0.42) 22.5deg);
+}
+body:has(.purgatory-veil) .sky-warp-dark .sky-warp-spark {
+  background: #ffc25a;
+}
+body:has(.purgatory-veil) .sky-warp-dark .sky-warp-text {
+  color: #fff0dc;
+  text-shadow: 0 0 14px #ff3a1e, 0 0 30px #ff3a1e;
+}
+
+/* ---------- 神話の王冠 ---------- */
+.mythic-crown {
+  filter: drop-shadow(0 0 7px rgb(255 120 40 / 0.95));
+}
+/* 暖炉の上に浮かべる分だけ、上を空ける */
+.mantel-crowned {
+  padding-top: 5.5rem;
+}
+.mythic-plate {
+  margin-top: -0.25rem;
+  padding: 0.15rem 0.7rem;
+  border: 2px solid #ffb03e;
+  border-radius: 6px;
+  color: #ffe9c0;
+  background: linear-gradient(#7a1016, #34040c);
+  box-shadow: 0 0 14px rgb(255 80 30 / 0.7);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* ---------- 煉獄を制したあとのタイトル ---------- */
+.title-aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(75% 52% at 50% 30%, rgb(255 110 40 / 0.5), rgb(190 20 50 / 0.3) 55%, transparent 80%);
+}
+/* 題字の後ろで、ゆっくり回る金と赤の光 */
+.title-aura::before {
+  content: '';
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: 150vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(rgb(255 200 90 / 0.34) 0 5deg, transparent 11deg 19deg, rgb(255 70 50 / 0.3) 24deg 28deg, transparent 34deg 40deg);
+  mask: radial-gradient(closest-side, black 12%, transparent 62%);
+  animation: spin 90s linear infinite;
+}
+.title-mythic .title-logo {
+  text-shadow: 0 0 26px rgb(255 150 50 / 0.95), 0 0 60px rgb(255 50 30 / 0.75), 0 4px 0 #2a040a, 0 6px 18px black;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember {
+    display: none;
+  }
+}

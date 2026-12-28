@@ -1,0 +1,191 @@
+/* ---------- 呪いカード ---------- */
+/* 黒い枠に紫の瘴気。レア度の色より優先する */
+.card.card-curse {
+  --rarity: #7b2fb0;
+}
+.card-curse .card-face {
+  border: 3px solid #050208;
+  outline: 1px solid #8d3fc9;
+  outline-offset: -4px;
+  background: linear-gradient(#1a0b24, #07030b 70%);
+  box-shadow: inset 0 0 22px 4px rgb(0 0 0 / 0.9);
+}
+/* 枠からにじみ出る瘴気 */
+.card-curse .card-lift::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 14px 4px rgb(120 30 180 / 0.75), 0 0 4px 1px #000;
+  animation: curse-breath 2.6s ease-in-out infinite alternate;
+}
+@keyframes curse-breath {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 使えないカードなので、手札ではいつも暗い側になる。黒すぎて読めなくならないようにする */
+.card-curse.card:not(.card-ready) .card-face {
+  filter: none;
+}
+.card-curse .card-mark {
+  text-shadow: 0 0 12px #a03ff0, 0 2px 4px #000;
+}
+.card-curse .card-name {
+  color: #dcb8ff;
+}
+.card-cost-none {
+  border-color: #6d3a94;
+  color: #d9a8ff;
+  background: radial-gradient(circle at 50% 60%, #2c1040, #0b0311 70%);
+  box-shadow: 0 0 0 2px rgb(5 8 16 / 0.9);
+}
+
+/* ---------- 海の守護神の祝福 ---------- */
+.guardian {
+  width: clamp(12rem, 46vw, 19rem);
+  filter: drop-shadow(0 0 18px rgb(127 224 234 / 0.45));
+  animation: guardian-drift 6s ease-in-out infinite;
+}
+@keyframes guardian-drift {
+  50% {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+}
+/* 選んだあとは、得たものが1画面に収まるよう小さくする */
+.guardian-small {
+  width: 9rem;
+}
+.guardian-stars {
+  animation: curse-breath 1.8s ease-in-out infinite alternate;
+}
+.event-choice.blessing {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.9rem;
+}
+.event-choice.blessing:enabled:is(:hover, :focus-visible) {
+  translate: 0 -4px;
+}
+.blessing-icon {
+  width: 3rem;
+  flex-shrink: 0;
+  color: var(--color-lamp);
+}
+.blessing-risky {
+  border-color: #8d3fc9;
+  background: linear-gradient(110deg, #241030, var(--color-trench) 75%);
+}
+.blessing-risky .blessing-icon {
+  color: #c98bff;
+}
+.blessing-tag {
+  padding: 0 0.5rem;
+  border-radius: 99px;
+  color: #ffd9d2;
+  background: #8a1f16;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+/* 手放すと決めたカード */
+.cleanse-picked {
+  position: relative;
+}
+.cleanse-picked .card-face {
+  filter: brightness(0.55) saturate(0.5);
+}
+.cleanse-picked::after {
+  content: '手放す';
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  z-index: 11;
+  translate: -50% -50%;
+  padding: 0.15rem 0.9rem;
+  white-space: nowrap;
+  border-radius: 99px;
+  color: #fff;
+  background: #b3301f;
+  font-weight: 900;
+  pointer-events: none;
+}
+.cleanse-foot {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  /* 右下の消音ボタンと重ならない */
+  padding: 0.75rem 4rem;
+  background: rgb(5 8 16 / 0.88);
+}
+
+/* ---------- 制覇の王冠 ---------- */
+.crown {
+  width: 1.1rem;
+  fill: rgb(255 255 255 / 0.1);
+  stroke: rgb(255 255 255 / 0.32);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.crown-lit {
+  fill: currentColor;
+  stroke: #2a1600;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.role-crowns {
+  display: flex;
+  justify-content: center;
+  gap: 0.1rem;
+}
+.role-crowns .crown {
+  width: 0.95rem;
+}
+/* すべて制覇した役職は、金色に輝く */
+.role-crowns-all .crown {
+  color: #ffd34d;
+  animation: curse-breath 1.4s ease-in-out infinite alternate;
+}
+.world-crown {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 1.5rem;
+  color: #ffd34d;
+}
+.clear-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.clear-table :is(th, td) {
+  padding: 0.4rem 0.35rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  text-align: center;
+}
+.clear-table th:first-child {
+  text-align: left;
+}
+.clear-table .crown {
+  display: inline-block;
+  width: 1.5rem;
+}
+
+/* ---------- 図鑑の達成率 ---------- */
+.collection-bar {
+  height: 0.7rem;
+  overflow: hidden;
+  border: 2px solid #7d4c2a;
+  border-radius: 99px;
+  background: #cdb27c;
+}
+.collection-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c4600a, #ffb52e);
+}

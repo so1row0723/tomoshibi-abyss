@@ -1,0 +1,170 @@
+/* 手札に触れたときの動きと、手札を離れたカードの見た目。飛ばす動きは fx/cardMotion.ts */
+
+/* ---------- 触れたカードと、その両どなり ---------- */
+/* どのカードを上げるかは fx/handHover.ts が決めて data-raised を付ける。カードが動くとずれるので :hover は使わない。
+   行きすぎて戻る、ばねのような動き */
+.battle-hand .hand-card .card .card-lift {
+  transform: translateY(var(--drop)) rotate(var(--tilt)) scale(1);
+  transition: transform 0.28s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+.battle-hand .hand-card[data-raised] .card .card-lift {
+  transform: translateY(var(--rise, 1.1rem)) rotate(0deg) scale(var(--zoom, 1.15));
+}
+.battle-hand .hand-card[data-raised] .card-ready:active .card-lift {
+  transform: translateY(var(--rise, 1.1rem)) rotate(0deg) scale(1.1);
+  transition-duration: 0.1s;
+}
+
+/* ---------- つかんで引っぱる操作（fx/cardDrag.ts） ---------- */
+/* 指を縦に動かしたらカードをつかみ、横に動かしたら手札を送る */
+.battle-hand .card {
+  touch-action: pan-x;
+  -webkit-touch-callout: none;
+}
+.battle[data-dragging],
+.battle[data-dragging] * {
+  cursor: grabbing;
+}
+/* 今放せば使える */
+.battle-hand .hand-card[data-armed] .card-face {
+  box-shadow: 0 0 0 3px #ffe08a, 0 0 30px 9px rgb(255 196 74 / 0.85);
+}
+
+/* ---------- 画面の下端に沈めた手札 ---------- */
+/* 触れて引き上げられる環境だけ。指で遊ぶ画面では、隠すと読めなくなるので沈めない */
+@media (hover: hover) and (width >= 40rem) {
+  .battle-hand {
+    --card-h: 14.25rem;
+    --zoom: 1.2;
+    /* 中央のカードが隠れる長さ。端のカードは扇の分だけ、もう少し深く沈む */
+    --sink: calc(var(--card-h) * 0.25);
+    --rise: calc(-0.5rem - var(--sink));
+    /* 引き上げたカードが、必要エナジーの玉まで収まる高さを空けておく */
+    height: calc((var(--card-h) + 1.35rem) * var(--zoom) + 0.5rem);
+    margin-bottom: -0.75rem;
+    pointer-events: none;
+  }
+  .hand-fan {
+    position: absolute;
+    bottom: calc(var(--sink) * -1);
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  /* 沈んでいても数値まで見えるように文を上へ詰め、引き上げたら真ん中へ戻す */
+  .battle-hand .card-effect {
+    justify-content: flex-start;
+    padding-top: 0;
+    transition: padding-top 0.28s ease-out;
+  }
+  .battle-hand [data-raised] .card-effect {
+    padding-top: 1.1rem;
+  }
+
+  /* 触れたカードの両どなりは、重ならない所まで離れる。--away は遠いカードほど小さい（BattleScreen.tsx） */
+  .hand-card {
+    --shove: calc(var(--card-w) - var(--step) + var(--card-w) * (var(--zoom) - 1) / 2 + 1.25rem);
+    translate: calc(var(--away, 0) * var(--shove)) 0;
+    transition: translate 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+    pointer-events: auto;
+  }
+  /* 動いている途中に押しても、必ず選んでいるカードが使われるように、押せる範囲を広げる */
+  .battle-hand [data-raised] .card-lift::after {
+    content: '';
+    position: absolute;
+    inset: 0 -6rem -0.6rem;
+    z-index: -1;
+  }
+}
+@media (hover: hover) and (width >= 40rem) and (height < 52rem) {
+  .battle-hand {
+    --card-h: 13rem;
+  }
+}
+@media (hover: hover) and (width >= 40rem) and (height < 46rem) {
+  .battle-hand {
+    --card-h: 12rem;
+  }
+}
+
+/* 山札などが手札の上の段に来る幅では、縦の余裕が少ないので控えめに拡大する */
+@media (hover: hover) and (40rem <= width < 60rem) {
+  .battle-hand {
+    --zoom: 1.1;
+  }
+  .energy-orb {
+    width: 5.25rem;
+    height: 5.25rem;
+  }
+  .energy-value {
+    font-size: 2rem;
+  }
+  .battle-stage {
+    margin-bottom: -1.5rem;
+  }
+  .target-hint {
+    display: none;
+  }
+}
+
+/* ---------- 手札を離れたカード ---------- */
+.card-ghost {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+/* 残像。カードと同じ形の光が、少しずつ遅れて同じ道をたどる（fx/cardMotion.ts） */
+.card-trail {
+  position: fixed;
+  z-index: 40;
+  border-radius: 0.6rem;
+  background: linear-gradient(var(--light), color-mix(in srgb, var(--light) 55%, transparent));
+  box-shadow: 0 0 26px 5px var(--light);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+/* 分身は触れられないので、浮き上がりも傾きも持たせない */
+.card-ghost .card-lift {
+  transform: none !important;
+  transition: none;
+}
+/* 中央でためたときに光る枠。カードの文字は隠さない */
+.card-flash {
+  position: absolute;
+  inset: -3px;
+  border: 4px solid white;
+  border-radius: 0.7rem;
+  box-shadow: 0 0 34px 12px var(--light), inset 0 0 18px 2px var(--light);
+  opacity: 0;
+}
+/* 使い切りの山で上がる炎。left と top が炎の根元 */
+.card-blaze {
+  position: fixed;
+  z-index: 41;
+  width: 76px;
+  height: 104px;
+  margin: -84px 0 0 -38px;
+  border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%;
+  background: radial-gradient(ellipse at 50% 82%, #fffbe0 8%, #ffd34a 28%, #ff7a1e 52%, rgb(226 42 16 / 0.6) 68%, transparent 78%);
+  filter: blur(2px);
+  transform-origin: 50% 82%;
+  pointer-events: none;
+}
+.card-burst {
+  position: fixed;
+  z-index: 41;
+  pointer-events: none;
+}
+.card-burst > i {
+  position: absolute;
+  inset: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, white 30%, var(--light));
+  box-shadow: 0 0 10px 3px var(--light);
+}
+

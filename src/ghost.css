@@ -1,0 +1,283 @@
+/* 相棒「亡霊の巨腕」と、即死の状態異常「破滅」。形は components/GhostArm.tsx と StrikeFx.tsx */
+
+/* ---------- 亡霊の巨腕 ---------- */
+/* 主人公の絵を基準に、敵との間へ置く */
+.ghost-arm {
+  position: absolute;
+  bottom: 0;
+  left: 92%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 138%;
+}
+.ghost-arm > [data-pose] {
+  width: 100%;
+}
+.arm-idle {
+  scale: var(--big);
+  transform-origin: 30% 100%;
+  animation: arm-idle 3.6s ease-in-out infinite;
+}
+@keyframes arm-idle {
+  50% {
+    transform: translateY(-4%) rotate(-2deg);
+  }
+}
+.arm-rise {
+  filter: drop-shadow(0 0 9px rgb(110 215 255 / 0.75));
+  animation: arm-rise 0.28s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+@keyframes arm-rise {
+  from {
+    opacity: 0;
+    filter: blur(9px) brightness(2.4);
+    transform: translate(-22%, 35%) scale(0.35);
+  }
+}
+.arm-vanish {
+  animation: arm-vanish 0.6s ease-out both;
+}
+@keyframes arm-vanish {
+  to {
+    opacity: 0.1;
+    filter: blur(5px) grayscale(0.7);
+    transform: translateY(-12%) scale(1.12);
+  }
+}
+
+.arm-hp {
+  position: relative;
+  z-index: 1;
+  /* 大きくなった分だけ、上へよける */
+  translate: 0 calc((var(--big) - 1) * -8rem);
+  width: 100%;
+  min-width: 4.5rem;
+  max-width: 6rem;
+  height: 1.05rem;
+}
+.arm-hp-bar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.75);
+  box-shadow: 0 0 0 1.5px rgb(5 8 16 / 0.9), 0 0 0 2.5px rgb(150 225 255 / 0.65);
+}
+.arm-hp-fill,
+.arm-hp-lost {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 99px;
+}
+.arm-hp-fill {
+  background: linear-gradient(#4fb9e8, #1f7db3);
+  transition: width 0.1s 0.15s;
+}
+.arm-hp-lost {
+  background: var(--color-foam);
+  transition: width 0.5s 0.5s;
+}
+.arm-hp-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: center;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ghost-arm[data-down] .arm-hp-value {
+  color: var(--color-mist);
+}
+@media (width < 40rem) {
+  .ghost-arm {
+    left: 86%;
+    width: 90%;
+  }
+  .arm-hp {
+    min-width: 3.6rem;
+  }
+  /* 敵が並ぶときは、主人公のHPが右に来るので、その先に置く */
+  .battle-stage-crowded .ghost-arm {
+    left: calc(100% + 11.2rem);
+    width: 4.2rem;
+  }
+}
+
+/* ---------- 破滅 ---------- */
+/* HPバーに、たまった破滅を下から重ねる。残りHPに届くと、全体が脈打つ */
+.ruin-mark {
+  position: absolute;
+  inset: 55% auto 0 0;
+  background: repeating-linear-gradient(115deg, #a13cf0 0 5px, #2a0745 5px 10px);
+  box-shadow: 0 -1px 0 #e6b8ff;
+  transition: width 0.25s;
+}
+.ruin-ready {
+  inset: 0 auto 0 0;
+  animation: ruin-pulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes ruin-pulse {
+  from {
+    opacity: 0.55;
+  }
+}
+.ruin-skull {
+  position: absolute;
+  top: 50%;
+  right: -0.9rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2px solid #c86bff;
+  border-radius: 50%;
+  background: #14051f;
+  color: #e3a8ff;
+  translate: 0 -50%;
+  box-shadow: 0 0 12px 3px rgb(170 60 255 / 0.8);
+  animation: ruin-skull 0.6s ease-in-out infinite alternate;
+}
+@keyframes ruin-skull {
+  to {
+    scale: 1.14;
+  }
+}
+
+/* カードの模様：黒い霧の中を、紫の魂が昇る */
+.card-fx-ruin::before {
+  background:
+    radial-gradient(70% 40% at 50% 100%, rgb(150 50 235 / 0.65), transparent),
+    radial-gradient(90% 45% at 50% 0, rgb(8 0 16 / 0.85), transparent);
+  animation: fx-breathe 2.2s ease-in-out infinite alternate;
+}
+.card-fx-ruin::after {
+  top: -96px;
+  background:
+    radial-gradient(3px 13px at 22px 24px, rgb(226 160 255 / 0.9), transparent),
+    radial-gradient(2.5px 10px at 88px 56px, rgb(190 100 255 / 0.85), transparent),
+    radial-gradient(3px 14px at 120px 14px, rgb(226 160 255 / 0.7), transparent),
+    radial-gradient(2.5px 9px at 54px 82px, rgb(190 100 255 / 0.8), transparent);
+  background-size: 134px 96px;
+  animation: fx-rise 3.6s linear infinite;
+}
+
+/* ---------- 魂が吸い取られる演出 ---------- */
+.fx-summon {
+  --fx: #8fe6ff;
+}
+.fx-reap {
+  --fx: #b44dff;
+}
+.fx-reap-dark {
+  animation: fx-reap-dark 1s ease-out var(--delay) both;
+}
+@keyframes fx-reap-dark {
+  0% {
+    opacity: 0;
+    transform: scale(1.7) rotate(-120deg);
+  }
+  25%,
+  60% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.1) rotate(160deg);
+  }
+}
+.fx-reap-skull {
+  animation: fx-reap-skull 1s ease-out calc(var(--delay) + 60ms) both;
+}
+@keyframes fx-reap-skull {
+  0% {
+    opacity: 0;
+    transform: translateY(20%) scale(0.3);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-4%) scale(1.25);
+  }
+  34%,
+  58% {
+    opacity: 1;
+    transform: translateY(-8%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70%) scale(1.35);
+  }
+}
+/* 敵の体から抜けた魂が、弧を描いて主人公のほうへ吸い込まれる */
+.fx-soul {
+  animation: fx-soul 0.85s cubic-bezier(0.5, 0, 0.8, 0.6) calc(var(--delay) + var(--late)) both;
+}
+@keyframes fx-soul {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(0.3);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 1.5), calc(var(--y) * 1.5 - 22%)) scale(1.15) rotate(-25deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190%, -15%) scale(0.35) rotate(-90deg);
+  }
+}
+.animate-reap {
+  animation: reap 0.9s ease-in both;
+}
+@keyframes reap {
+  25% {
+    opacity: 1;
+    filter: brightness(0.25) drop-shadow(0 0 12px #b44dff);
+    transform: scale(1.05, 0.96);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(0) blur(5px) drop-shadow(0 0 18px #b44dff);
+    transform: translateY(-30%) scale(0.45, 1.5);
+  }
+}
+.reap-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(closest-side, transparent 30%, rgb(60 5 105 / 0.55) 80%, rgb(15 0 30 / 0.85));
+  animation: reap-veil 1s ease-out var(--start) both;
+}
+@keyframes reap-veil {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  55% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arm-idle,
+  .ruin-ready,
+  .ruin-skull {
+    animation: none;
+  }
+  .reap-veil {
+    display: none;
+  }
+}

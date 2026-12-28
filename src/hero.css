@@ -1,0 +1,136 @@
+/* ヒーロー覚醒の演出と、カードのひとこと。形は components/StrikeFx.tsx */
+
+[data-role='ranger'] .fx-damage {
+  --fx: #7dff8a;
+}
+.fx-awaken {
+  --fx: #35f07a;
+}
+.popup-awaken {
+  color: #eaffc9;
+  -webkit-text-stroke: 7px #06582a;
+  paint-order: stroke fill;
+  text-align: center;
+  margin-block: 0.5rem;
+}
+/* 狭い画面では、左端の主人公からはみ出さないように折り返す */
+@media (width < 40rem) {
+  .popup-awaken {
+    width: 5.4em;
+    font-size: 1.2rem !important;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
+/* 足元から噴き上がる光の柱 */
+.fx-awaken-pillar {
+  transform-origin: 50% 88%;
+  animation: awaken-pillar 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay) both;
+}
+@keyframes awaken-pillar {
+  0% {
+    opacity: 0;
+    transform: scale(0.15, 0.05);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.15, 1.2);
+  }
+  60% {
+    opacity: 0.85;
+    transform: scale(1, 1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.55, 1.4);
+  }
+}
+/* 背中から放たれる、放射状の光 */
+.fx-awaken-rays {
+  animation: awaken-rays 0.95s ease-out var(--delay) both;
+}
+@keyframes awaken-rays {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  20% {
+    opacity: 0.95;
+    transform: scale(1.1) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55) rotate(16deg);
+  }
+}
+.awaken-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(circle at 25% 50%, rgb(120 255 160 / 0.42), rgb(20 190 90 / 0.2) 45%, transparent 75%);
+  animation: awaken-veil 0.7s ease-out var(--start) both;
+}
+@keyframes awaken-veil {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+
+/* 覚醒している間、体のまわりに残るオーラ。--awake は、覚醒の演出が始まる時刻 */
+.awaken-aura {
+  position: absolute;
+  inset: -16% -14% -4%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(90 255 140 / 0.5), rgb(40 220 110 / 0.24) 60%, transparent);
+  animation:
+    awaken-aura-in 0.5s ease-out var(--awake) backwards,
+    awaken-aura 2.2s ease-in-out var(--awake) infinite;
+}
+@keyframes awaken-aura-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes awaken-aura {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+/* ---------- 長い名前を2行に分ける ---------- */
+.card-name:has(> .card-name-part) {
+  line-height: 1.25;
+}
+.card-name-part {
+  display: block;
+}
+
+/* ---------- カードのひとこと ---------- */
+.card-flavor {
+  padding-top: 0.2rem;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  color: #c3cfb4;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.term-flavor {
+  color: #d3dfc2;
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awaken-veil {
+    display: none;
+  }
+  .awaken-aura {
+    animation: none;
+  }
+}

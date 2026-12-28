@@ -1,0 +1,221 @@
+/*
+ * 世紀末（ハードモード）の見た目。<html data-world="wasteland"> の間だけ効く。
+ * 奥の景色は components/WastelandScenery.tsx。文字は、焦げた鉄板の色の板に載せて読みやすくする。
+ */
+[data-world='wasteland'] {
+  --color-abyss: #180b07;
+  --color-trench: #331a11;
+  --color-tide: #74412a;
+  --color-foam: #fbeedd;
+  --color-mist: #d9bda4;
+  --color-lamp: #ffb03a;
+  --color-coral: #ff7452;
+  --color-shield: #a9c8da;
+  --color-kelp: #b8d65c;
+}
+[data-world='wasteland'] main {
+  background: none;
+}
+[data-world='wasteland'] :is(.scene-panel, .scene-caption) {
+  background: rgb(30 14 9 / 0.93);
+  box-shadow: 0 0 0 2px rgb(196 104 50 / 0.7), 0 8px 26px rgb(20 6 2 / 0.55);
+}
+
+/* ---------- 奥の景色 ---------- */
+.waste-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  animation: sky-in 0.9s ease-out both;
+}
+[data-world='wasteland'][data-act='1'] .waste-backdrop {
+  filter: brightness(0.78) saturate(0.85) hue-rotate(8deg);
+}
+[data-world='wasteland'][data-act='2'] .waste-backdrop {
+  filter: brightness(0.72) saturate(1.35) hue-rotate(-14deg);
+}
+.waste-smoke {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: waste-smoke 7s ease-in-out infinite alternate;
+}
+@keyframes waste-smoke {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(9deg) scaleY(1.08);
+  }
+}
+/* 横に流れる砂の帯 */
+.waste-gust {
+  position: absolute;
+  left: 100%;
+  width: 85vw;
+  height: 17vh;
+  background: radial-gradient(closest-side, rgb(236 176 112 / 0.32), transparent);
+  animation: waste-gust var(--time) linear var(--after) infinite;
+}
+@keyframes waste-gust {
+  to {
+    transform: translateX(-190vw);
+  }
+}
+.waste-dust {
+  position: absolute;
+  left: 100%;
+  width: calc(var(--size) * 2.2);
+  height: var(--size);
+  border-radius: 50%;
+  background: #f0c48c;
+  opacity: 0.6;
+  animation: waste-dust var(--time) linear var(--after) infinite;
+}
+@keyframes waste-dust {
+  to {
+    transform: translate(-108vw, var(--drop)) rotate(-540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waste-gust,
+  .waste-dust {
+    display: none;
+  }
+  .waste-smoke {
+    animation: none;
+  }
+}
+
+/* ---------- 戦いの場 ---------- */
+[data-world='wasteland'][data-act='1'] .battle-ground {
+  filter: brightness(0.82) saturate(0.85) hue-rotate(6deg);
+}
+[data-world='wasteland'][data-act='2'] .battle-ground {
+  filter: brightness(0.85) saturate(1.3) hue-rotate(-12deg);
+}
+
+/* ---------- 荒野の地図 ---------- */
+/* ひび割れた大地に、舗装の残った街道が延びている */
+[data-world='wasteland'] .chart {
+  background:
+    radial-gradient(60% 14% at 50% 3%, rgb(255 190 110 / 0.3), transparent),
+    linear-gradient(rgb(60 24 12 / 0.05), rgb(40 10 4 / 0.6) 90%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='160'%3E%3Cpath fill='%237a4326' d='M0 0h180v160H0z'/%3E%3Cpath d='m0 40 34 14 22-26 40 12 26-30 58 18M34 54l-10 44 30 22-8 40M96 40l14 46-36 34M110 86l44 10 26-24M154 96l-12 36 20 28M0 110l24-12' fill='none' stroke='%235a2c17' stroke-width='3'/%3E%3Cpath d='M8 74h.01M70 78h.01M132 60h.01M92 142h.01M164 30h.01' stroke='%23a5643a' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 0 7px #4a2414,
+    inset 0 0 0 10px #b0602e,
+    inset 0 0 70px rgb(30 8 2 / 0.8),
+    0 12px 34px black;
+}
+[data-world='wasteland'] .chart[data-act='1'] {
+  box-shadow: inset 0 0 0 7px #4a2414, inset 0 0 0 10px #b0602e, inset 0 0 0 2000px rgb(30 34 40 / 0.4), inset 0 0 70px rgb(30 8 2 / 0.8), 0 12px 34px black;
+}
+[data-world='wasteland'] .chart[data-act='2'] {
+  box-shadow: inset 0 0 0 7px #4a2414, inset 0 0 0 10px #b0602e, inset 0 0 0 2000px rgb(140 16 6 / 0.35), inset 0 0 70px rgb(30 8 2 / 0.8), 0 12px 34px black;
+}
+[data-world='wasteland'] .trail-edge {
+  stroke: #2a120a;
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+[data-world='wasteland'] .trail-floor {
+  stroke: #57483e;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+[data-world='wasteland'] .route-traveled {
+  stroke: #ffb03a;
+  stroke-width: 5;
+}
+[data-world='wasteland'] .route-open {
+  stroke: #d8f04a;
+}
+[data-world='wasteland'] .map-node {
+  border-color: #c97a42;
+  border-radius: 12px 4px;
+  color: #fbe6cc;
+  background: #46241a;
+}
+[data-world='wasteland'] .node-elite {
+  color: #ff9a78;
+  border-color: #ff5a34;
+  background: #54160e;
+}
+[data-world='wasteland'] .node-rest {
+  color: #ffc45c;
+}
+[data-world='wasteland'] .node-shop {
+  color: #a8dccc;
+}
+[data-world='wasteland'] .node-event {
+  color: #d8f04a;
+  border-color: #94a834;
+}
+[data-world='wasteland'] .node-chest {
+  color: #ffd35c;
+  border-color: #e0a030;
+  background: #5c3f12;
+}
+[data-world='wasteland'] .node-boss {
+  color: #ffd34a;
+  border-color: #ffb03a;
+  background: #3a0d08;
+  box-shadow: 0 0 26px 8px rgb(255 110 40 / 0.6);
+}
+[data-world='wasteland'] .node-visited {
+  border-color: #ffb03a;
+  background: #2a140e;
+}
+[data-world='wasteland'] .map-node[aria-current] {
+  box-shadow: 0 0 0 5px #ffb03a, 0 0 24px 6px #ff7a2e;
+}
+[data-world='wasteland'] .chest-weed {
+  fill: #9a6a3a;
+}
+
+/* ---------- 倒れたとき。砂嵐に呑まれる ---------- */
+.fall-wasteland .fall-shade {
+  background: #1c0a05;
+}
+.fall-wasteland .fall-particle {
+  left: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(226 160 96 / 0.9), transparent);
+  animation: fall-sand 1.15s ease-in calc(var(--at) + var(--after)) both;
+}
+@keyframes fall-sand {
+  from {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+    transform: translate(-135vw, var(--sway)) scale(1.8);
+  }
+}
+
+/* ---------- 制覇バッジ ---------- */
+.badge-medal {
+  width: 3.5rem;
+  flex-shrink: 0;
+  color: rgb(255 255 255 / 0.28);
+}
+.badge-medal-lit {
+  color: #ffd21f;
+  filter: drop-shadow(0 0 9px rgb(255 190 30 / 0.85));
+}
+.badge-earned {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem 0.5rem 0.75rem;
+  border: 2px solid #ffb03a;
+  border-radius: 14px 4px;
+  color: #ffe9b8;
+  background: linear-gradient(100deg, #5a1a0c, #2a0e08);
+  box-shadow: 0 0 22px rgb(255 130 40 / 0.55);
+  font-weight: 700;
+}

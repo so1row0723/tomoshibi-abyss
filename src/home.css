@@ -1,0 +1,591 @@
+/* ---------- タイトル画面 ---------- */
+.title-screen {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(#0d2242, #29567a 34%);
+}
+/* 絵柄は components/TitleMoon.tsx。波の後ろに浮かぶ */
+.title-moon {
+  position: absolute;
+  top: clamp(0.75rem, 3dvh, 2rem);
+  right: 9%;
+  width: clamp(7.5rem, 23dvh, 12.5rem);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 14px rgb(255 240 190 / 0.75)) drop-shadow(0 0 46px rgb(255 226 150 / 0.5));
+}
+/* 題字が月に届く幅では、月を小さくして、題字をその下へ下げる */
+@media (width < 75rem) {
+  .title-screen {
+    --moon: clamp(7rem, 17dvh, 11rem);
+  }
+  .title-moon {
+    top: 0.4rem;
+    right: 16%;
+    width: var(--moon);
+  }
+  .title-body {
+    padding-top: calc(var(--moon) + 0.6rem);
+  }
+}
+.title-moon-doodled {
+  cursor: pointer;
+}
+.title-moon-doodled:focus-visible {
+  outline: 3px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+.title-sea {
+  position: absolute;
+  inset: 32% 0 0;
+  background: linear-gradient(#11607c, #0a3a50 30%, #06202e 65%, #030d14);
+}
+/* 沈んだ灯台の火が、海の底で光っている */
+.title-light {
+  position: absolute;
+  inset: auto 0 -14%;
+  height: 65%;
+  background: radial-gradient(45% 60% at 50% 100%, rgb(255 179 71 / 0.6), transparent);
+  animation: title-pulse 4s ease-in-out infinite alternate;
+}
+@keyframes title-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+.title-wave {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 0;
+  width: 200%;
+  height: 46px;
+  fill: #11607c;
+  animation: title-wave 11s linear infinite;
+}
+.title-wave-back {
+  height: 78px;
+  fill: #3a83a0;
+  animation-duration: 23s;
+  animation-direction: reverse;
+}
+.title-wave-mid {
+  height: 62px;
+  fill: #22708d;
+  animation-duration: 16s;
+}
+@keyframes title-wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.title-fish {
+  position: absolute;
+  top: 52%;
+  left: 100%;
+  opacity: 0.55;
+  animation: title-swim 26s linear infinite;
+}
+.title-fish-far {
+  top: 30%;
+  opacity: 0.35;
+  animation-duration: 41s;
+  animation-delay: -18s;
+}
+@keyframes title-swim {
+  50% {
+    transform: translate(-60vw, -26px);
+  }
+  to {
+    transform: translate(calc(-100vw - 100px), 8px);
+  }
+}
+.title-bubble {
+  position: absolute;
+  bottom: -20px;
+  aspect-ratio: 1;
+  border: 1.5px solid rgb(200 240 245 / 0.65);
+  border-radius: 50%;
+  animation: title-bubble 10s linear infinite;
+}
+@keyframes title-bubble {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  60% {
+    transform: translate(14px, -40dvh);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, -66dvh);
+  }
+}
+.title-logo {
+  font-size: clamp(2.9rem, 12vw, 6.5rem);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 34px rgb(255 190 90 / 0.65), 0 4px 0 #04131a, 0 6px 18px black;
+}
+.title-door svg {
+  filter: drop-shadow(0 0 16px rgb(255 179 71 / 0.45));
+  transition: filter 0.2s;
+}
+.title-door:hover svg {
+  filter: drop-shadow(0 0 30px rgb(255 179 71 / 0.95));
+}
+.door-panel {
+  transform-origin: 20px 120px;
+}
+.title-entering .door-panel {
+  animation: door-open var(--door) ease-in-out forwards;
+}
+/* 左の蝶番を軸に開く。奥行きは幅の縮みと傾きで見せる */
+@keyframes door-open {
+  to {
+    transform: scaleX(0.14) skewY(-9deg);
+  }
+}
+/* 扉の明かりが画面いっぱいに広がって家の中へつながる */
+.title-entering::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 65%, #ffd589, #e8913b);
+  animation: title-enter calc(var(--door) * 0.45) ease-in calc(var(--door) * 0.55) both;
+}
+@keyframes title-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- 海辺の家 ---------- */
+.house {
+  position: relative;
+  overflow: hidden;
+  /* 縦の板壁。色の違う板を4枚1組で繰り返す */
+  background:
+    linear-gradient(rgb(30 14 5 / 0.55), transparent 28%),
+    repeating-linear-gradient(90deg, rgb(35 17 6 / 0.75) 0 3px, transparent 3px 88px),
+    repeating-linear-gradient(90deg, transparent 0 88px, rgb(255 200 130 / 0.07) 88px 176px, rgb(0 0 0 / 0.12) 176px 264px, transparent 264px 352px),
+    repeating-linear-gradient(91deg, transparent 0 9px, rgb(50 24 8 / 0.13) 9px 11px, transparent 11px 25px),
+    #85522d;
+  animation: house-enter 0.6s ease-out;
+}
+@keyframes house-enter {
+  from {
+    filter: brightness(2.1) sepia(0.5);
+  }
+}
+.house-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17%;
+  border-top: 7px solid #4a2a14;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.35), transparent 50%),
+    repeating-linear-gradient(transparent 0 26px, rgb(35 17 6 / 0.7) 26px 29px),
+    #6a3f21;
+}
+/* 暖炉と角灯の明かり。暖炉のある右側を強くする */
+.house-firelight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 65% at 84% 80%, rgb(255 140 50 / 0.5), transparent),
+    radial-gradient(28% 34% at 15% 12%, rgb(255 190 90 / 0.42), transparent),
+    radial-gradient(90% 90% at 55% 60%, transparent 55%, rgb(20 8 2 / 0.6));
+  animation: home-glow 2.3s ease-in-out infinite alternate;
+}
+.house-lantern {
+  position: absolute;
+  top: 0;
+  left: 13%;
+  padding-top: 34px;
+  transform-origin: top;
+  animation: house-lantern 5s ease-in-out infinite alternate;
+}
+.house-lantern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 38px;
+  background: #2b180b;
+}
+/* 狭い画面では看板と重なるので外す */
+@media (width < 40rem) {
+  .house-lantern {
+    display: none;
+  }
+}
+@keyframes house-lantern {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.house-sign {
+  display: inline-block;
+  padding: 0.35em 1.2em;
+  border: 3px solid #4a2a14;
+  border-radius: 8px;
+  color: #fff0d0;
+  background: linear-gradient(#a26a3c, #7d4c2a);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 0.5);
+}
+.furniture svg {
+  overflow: visible;
+  filter: drop-shadow(0 8px 8px rgb(20 8 2 / 0.55));
+  transition: transform 0.18s, filter 0.18s;
+}
+.furniture:hover svg,
+.furniture:focus-visible svg {
+  transform: translateY(-5px);
+  filter: brightness(1.12) drop-shadow(0 0 16px rgb(255 200 110 / 0.9));
+}
+.furniture-plate {
+  position: relative;
+  min-width: 9.5rem;
+  max-width: 100%;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid #4a2a14;
+  border-radius: 6px;
+  color: #3a2110;
+  background: linear-gradient(#f3dfb4, #dcbd82);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.45);
+}
+.furniture-plate-main {
+  min-width: 14rem;
+  background: linear-gradient(#ffd98a, var(--color-lamp));
+  box-shadow: 0 0 20px rgb(255 180 70 / 0.75);
+}
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame 0.55s ease-in-out infinite alternate;
+}
+.flame-slow {
+  animation-duration: 0.85s;
+}
+.flame-fast {
+  animation-duration: 0.37s;
+}
+@keyframes flame {
+  from {
+    transform: scale(1.05, 0.9) skewX(-3deg);
+  }
+  to {
+    transform: scale(0.94, 1.1) skewX(4deg);
+  }
+}
+.home-glow {
+  animation: home-glow 1.3s ease-in-out infinite alternate;
+}
+@keyframes home-glow {
+  to {
+    opacity: 0.75;
+  }
+}
+circle.home-glow {
+  animation-name: home-glow-dim;
+}
+@keyframes home-glow-dim {
+  to {
+    opacity: 0.6;
+  }
+}
+.trophy-missing {
+  filter: brightness(0) opacity(0.35);
+}
+.window-wave {
+  animation: window-wave 5s linear infinite;
+}
+.window-wave-near {
+  animation-duration: 3.4s;
+  animation-direction: reverse;
+}
+@keyframes window-wave {
+  to {
+    transform: translateX(40px);
+  }
+}
+.window-boat {
+  transform-origin: 88px 100px;
+  animation: window-boat 3.2s ease-in-out infinite alternate;
+}
+@keyframes window-boat {
+  from {
+    transform: translate(-6px, 1px) rotate(-3deg);
+  }
+  to {
+    transform: translate(8px, -2px) rotate(3deg);
+  }
+}
+
+/* ---------- 家の中で開く本と記録 ---------- */
+.home-modal {
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 6px solid #5d361b;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px black;
+  animation: home-modal 0.22s ease-out;
+}
+.home-modal::backdrop {
+  background: rgb(20 9 3 / 0.72);
+}
+@keyframes home-modal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.modal-book {
+  color: #3a2110;
+  background: linear-gradient(90deg, rgb(120 80 30 / 0.28), transparent 7% 93%, rgb(120 80 30 / 0.28)), #efdfb8;
+}
+.modal-wood {
+  color: #fff0d0;
+  background: repeating-linear-gradient(rgb(30 14 5 / 0.16) 0 2px, transparent 2px 64px), #6f4324;
+}
+
+.modal-setup {
+  border-color: #5d4a96;
+  color: #f1eaff;
+  background:
+    radial-gradient(70% 60% at 50% 0, rgb(150 90 255 / 0.45), transparent),
+    radial-gradient(50% 50% at 90% 100%, rgb(60 200 200 / 0.25), transparent),
+    #150d2c;
+}
+
+/* ---------- 出航の支度 ---------- */
+.setup-body {
+  display: grid;
+  gap: 1rem 1.5rem;
+  padding: 0 1rem 0.5rem;
+  overflow-y: auto;
+}
+.setup-foot {
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+.setup-gist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  width: 100%;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.setup-gist span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+@media (width >= 64rem) {
+  .setup-gist {
+    display: none;
+  }
+  .setup-body {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    padding-inline: 1.5rem;
+  }
+  .setup-foot {
+    padding-inline: 1.5rem;
+  }
+}
+.choice-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--min), 1fr));
+  gap: 0.5rem;
+}
+/* 役職は大きめの枠で、1段に6つ（狭い画面では3つ）まで。余った段は中央に寄せる */
+.role-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.role-row .choice {
+  flex: 0 0 calc((100% - 1rem) / 3);
+}
+@media (width >= 40rem) {
+  .role-row .choice {
+    flex-basis: calc((100% - 2.5rem) / 6);
+    padding-inline: 0.2rem;
+  }
+  .role-row .choice .font-display {
+    font-size: 0.86rem;
+    letter-spacing: -0.02em;
+  }
+  .role-row .choice-portrait {
+    max-width: 6.5rem;
+  }
+}
+.kit {
+  align-self: start;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 12px;
+  color: var(--color-foam);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  background: rgb(5 8 16 / 0.72);
+}
+.kit-title {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cbbdf0;
+}
+.kit-relic {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 4px solid var(--own);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.07);
+}
+.kit-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.kit-note {
+  padding-top: 1.25rem;
+}
+/* 特有カードが何枚もあるときは、小さくして横に並べる */
+.kit-many .card {
+  zoom: 0.72;
+}
+.kit-many .kit-note {
+  padding-top: 0.5rem;
+}
+.kit-owner {
+  margin-left: 0.5rem;
+  color: var(--own);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.choice {
+  /* 見えない input を枠の中にとどめる。はみ出すと、窓ごとずれて動いてしまう */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.5rem 0.35rem 0.6rem;
+  border: 2px solid rgb(255 255 255 / 0.2);
+  border-radius: 10px;
+  text-align: center;
+  text-wrap: balance;
+  background: rgb(5 8 16 / 0.55);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.choice:hover {
+  background: rgb(5 8 16 / 0.35);
+}
+.choice:has(:checked) {
+  border-color: var(--own);
+  background: color-mix(in srgb, var(--own) 22%, rgb(5 8 16 / 0.8));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--own) 55%, transparent);
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.choice-icon {
+  width: 2.25rem;
+  margin-bottom: 0.25rem;
+  color: var(--own);
+}
+.choice-portrait {
+  width: 100%;
+  max-width: 5.25rem;
+  overflow: visible;
+  opacity: 0.6;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.choice:hover .choice-portrait,
+.choice:has(:checked) .choice-portrait {
+  opacity: 1;
+}
+.choice:has(:checked) .choice-portrait {
+  transform: scale(1.05);
+}
+
+/* ---------- 異世界ゲート ---------- */
+.gate-swirl {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 7s linear infinite;
+}
+.gate-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gate-aura 2.4s ease-in-out infinite alternate;
+}
+@keyframes gate-aura {
+  from {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+}
+.gate-runes {
+  animation: gate-runes 1.7s ease-in-out infinite alternate;
+}
+@keyframes gate-runes {
+  from {
+    opacity: 0.3;
+  }
+}
+/* 旅立つ世界の色の渦が、画面を覆っていく */
+.warp {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.warp span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 220vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, white 4%, transparent 40%),
+    repeating-conic-gradient(currentColor 0 14deg, #150d2c 26deg 46deg, currentColor 60deg);
+  animation: warp var(--warp) cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+@keyframes warp {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1) rotate(300deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {  .title-bubble,
+  .title-fish {
+    display: none;
+  }
+  .title-entering::after {
+    animation: none;
+  }
+}

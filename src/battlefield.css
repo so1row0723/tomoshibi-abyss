@@ -1,0 +1,456 @@
+/* 戦いの場の立ち位置・地面・待機の動き。絵は components/ の KeeperArt.tsx と ◯◯EnemyArt.tsx */
+
+/* ---------- 地面 ---------- */
+/* 地面は画面の下まではみ出すので、画面の高さが伸びないように切り落とす */
+.battle {
+  overflow: clip;
+}
+.battle-stage {
+  position: relative;
+}
+.battle-ground {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 112vw;
+  height: 110vh;
+  translate: -50% 0;
+  pointer-events: none;
+}
+/* 地面より手前に描く */
+.battle-bottom,
+.battle > .touch-terms {
+  position: relative;
+}
+.battle-unit {
+  position: relative;
+  z-index: 1;
+}
+.battle-stage-drop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(245 181 74 / 0.3), transparent);
+  pointer-events: none;
+}
+.ground-light {
+  animation: ground-light 5s ease-in-out infinite alternate;
+}
+@keyframes ground-light {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- 大きさ ---------- */
+/* --foe は通常の敵の幅。精鋭は少し、ボスはひと回り大きく見せる。
+   --figure は全員にかける縮尺。小さくするほど、背景と、間の地面が広く見える */
+.battle {
+  --figure: 0.55;
+  --foe: min(15rem, 26dvh);
+  --keeper: min(15rem, 26dvh);
+  /* 敵が並ぶとき、いちばん奥の敵が下がる距離 */
+  --depth: min(3rem, 5dvh);
+}
+.player-art {
+  max-width: calc(var(--keeper) * var(--figure));
+}
+.enemy-art {
+  max-width: calc(var(--foe) * var(--grow, 1) * var(--figure));
+}
+.enemy-art[data-size='elite'] {
+  --grow: 1.16;
+}
+.enemy-art[data-size='boss'] {
+  --grow: 1.6;
+}
+.battle-unit:has([data-size='boss']) {
+  max-width: 27rem;
+}
+
+/* ---------- 接地 ---------- */
+/* 足の裏の高さに、つぶれた円の影を落とす */
+.unit-art::before {
+  inset: auto 5% -5%;
+  height: 17%;
+  background: radial-gradient(closest-side, rgb(4 6 14 / 0.75), rgb(4 6 14 / 0.45) 55%, transparent);
+}
+/* 泳ぐ・浮かぶ敵は体を浮かせ、離れた影を小さく落とす */
+.unit-art:is([data-motion='swim'], [data-motion='float']) > div:first-of-type {
+  padding-bottom: 9%;
+}
+.unit-art:is([data-motion='swim'], [data-motion='float'])::before {
+  inset-inline: 15%;
+  height: 13%;
+  animation: shadow-float 4.5s ease-in-out var(--idle, 0s) infinite;
+}
+@keyframes shadow-float {
+  50% {
+    opacity: 0.6;
+    transform: scale(0.86);
+  }
+}
+
+/* ---------- 読みやすさ ---------- */
+/* 明るい床や翼に重なっても読めるように、暗い札に載せる */
+.battle .unit-name,
+.ultimate-count {
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: 0.6rem;
+  border-radius: 99px;
+  background: rgb(6 9 18 / 0.66);
+}
+.intent-box {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- 奥行きのある隊列 ---------- */
+/* 奥の敵ほど高い位置に、小さく。手前の敵が重なって上に来る */
+.battle-foes-row > .battle-unit {
+  margin-bottom: calc(var(--depth) * var(--back, 0));
+  translate: var(--shift, 0);
+}
+.battle-foes-row[data-count='2'] > :nth-child(1) {
+  --grow: 1.06;
+  --shift: 0.75rem;
+  z-index: 3;
+}
+.battle-foes-row[data-count='2'] > :nth-child(2) {
+  --back: 1;
+  --grow: 0.92;
+  --shift: -0.75rem;
+}
+.battle-foes-row[data-count='3'] > :nth-child(1) {
+  --back: 0.4;
+  z-index: 2;
+}
+.battle-foes-row[data-count='3'] > :nth-child(2) {
+  --back: 1.1;
+  --grow: 0.9;
+}
+.battle-foes-row[data-count='3'] > :nth-child(3) {
+  --grow: 1.06;
+  --shift: -0.5rem;
+  z-index: 3;
+}
+
+/* ---------- 待機の動き ---------- */
+.idle-swim {
+  animation: idle-swim 6.5s ease-in-out var(--idle, 0s) infinite;
+}
+.idle-float {
+  animation: idle-float 4.5s ease-in-out var(--idle, 0s) infinite;
+}
+.idle-breathe {
+  transform-origin: 50% 96%;
+  animation: idle-breathe 3.4s ease-in-out var(--idle, 0s) infinite;
+}
+[data-size='boss'] .idle-breathe {
+  animation-duration: 4.8s;
+}
+/* プレイヤーのそばに置いた砲台とドローン。--i は並びの番号 */
+.device {
+  position: absolute;
+  filter: drop-shadow(0 3px 3px rgb(4 6 14 / 0.5));
+  animation: device-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.device-turret {
+  bottom: calc(-4% - var(--i) * 5%);
+  left: calc(92% + var(--i) * 34%);
+  z-index: 1;
+  width: 38%;
+}
+.device-drone {
+  top: calc(-16% - (var(--i) - 1) * (var(--i) - 1) * -7%);
+  left: calc(-14% + var(--i) * 46%);
+  width: 34%;
+}
+.device-drone > svg {
+  animation: idle-float 2.6s ease-in-out calc(var(--i) * -0.8s) infinite;
+}
+.device-flash {
+  opacity: 0;
+}
+/* 数字が出る瞬間に合わせて、撃つたびに反動で下がる */
+.device-turret[data-firing] {
+  animation: none;
+}
+.device-turret[data-firing] .device-gun {
+  animation: device-recoil var(--gap) ease-out var(--delay) var(--shots);
+}
+.device-turret[data-firing] .device-flash {
+  animation: device-flash var(--gap) ease-out var(--delay) var(--shots);
+}
+@keyframes device-in {
+  from {
+    opacity: 0;
+    transform: translateY(-30%) scale(0.4);
+  }
+}
+@keyframes device-recoil {
+  15% {
+    transform: translateX(-9px);
+  }
+}
+@keyframes device-flash {
+  0%,
+  45% {
+    opacity: 1;
+  }
+}
+@media (max-width: 640px) {
+  .device-turret {
+    left: calc(62% + var(--i) * 14%);
+    width: 36%;
+  }
+}
+
+/* 待機中の動き（transform）と重ねられるよう、scale で反転する */
+.art-mirrored {
+  scale: -1 1;
+}
+@keyframes idle-swim {
+  25% {
+    transform: translate(-2%, -2.5%) rotate(-1.4deg);
+  }
+  50% {
+    transform: translate(0, -5%) rotate(0.3deg);
+  }
+  75% {
+    transform: translate(2%, -2.5%) rotate(1.4deg);
+  }
+}
+@keyframes idle-float {
+  50% {
+    transform: translateY(-6%);
+  }
+}
+@keyframes idle-breathe {
+  50% {
+    transform: scale(0.988, 1.028);
+  }
+}
+
+/* 体の一部だけの動き。付け根の位置は絵のほうで決める */
+.art-tentacle {
+  animation: art-swing-3 3.8s ease-in-out infinite alternate;
+}
+.art-tail,
+.art-cloth {
+  animation: art-swing-3 2.9s ease-in-out infinite alternate;
+}
+.art-swing,
+.art-claw,
+.art-tongue {
+  animation: art-swing-3 2.3s ease-in-out infinite alternate;
+}
+.art-late {
+  animation-delay: -1.7s;
+}
+@keyframes art-swing-3 {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.art-wing {
+  animation: art-wing 2.4s ease-in-out infinite alternate;
+}
+@keyframes art-wing {
+  from {
+    transform: rotate(-3deg) scaleY(0.96);
+  }
+  to {
+    transform: rotate(2.5deg) scaleY(1.04);
+  }
+}
+.art-wave {
+  animation: art-wave 3.2s ease-in-out infinite alternate;
+}
+@keyframes art-wave {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(5px);
+  }
+}
+.art-bubble {
+  animation: art-bubble 2.8s ease-in-out infinite alternate;
+}
+@keyframes art-bubble {
+  to {
+    transform: translateY(-8px);
+  }
+}
+.art-drip {
+  animation: art-drip 2.6s ease-in infinite;
+}
+@keyframes art-drip {
+  70% {
+    opacity: 1;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.art-glow {
+  animation: art-glow 2.2s ease-in-out infinite alternate;
+}
+@keyframes art-glow {
+  to {
+    opacity: 0.6;
+  }
+}
+.art-spark {
+  animation: art-spark 1.7s ease-in-out infinite alternate;
+}
+@keyframes art-spark {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+.art-halo {
+  animation: art-halo 40s linear infinite;
+}
+@keyframes art-halo {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* 影絵にしたとき（戦績の未撃破のボス）、まわりの光まで黒い丸にならないようにする */
+.brightness-0 .art-glow {
+  display: none;
+}
+
+
+/* ---------- 背の低い画面・狭い画面 ---------- */
+/* 山札などが手札の上の段に来る幅では、縦の余裕が少ない */
+@media (40rem <= width < 60rem) {
+  .battle {
+    --figure: 0.53;
+  }
+}
+@media (height < 52rem) {
+  .battle {
+    --foe: 22dvh;
+    --keeper: 24dvh;
+    --depth: 3.6dvh;
+  }
+  .battle-stage-crowded {
+    --foe: 19.5dvh;
+  }
+  .enemy-art[data-size='boss'] {
+    --grow: 1.52;
+  }
+}
+@media (height < 46rem) and (width >= 40rem) {
+  .battle {
+    --figure: 0.64;
+    --foe: 17.5dvh;
+    --keeper: 19dvh;
+    --depth: 2.4dvh;
+  }
+  .battle-stage-crowded {
+    --foe: 14.7dvh;
+  }
+}
+@media (width < 40rem) {
+  .battle {
+    --figure: 0.68;
+    --foe: min(9rem, 19dvh);
+    --keeper: min(8.5rem, 18dvh);
+    --depth: 2.5dvh;
+  }
+  .battle-stage-crowded {
+    /* 並ぶともともと小さいので、ここではあまり縮めない */
+    --figure: 0.78;
+    --foe: min(6.75rem, 12dvh);
+  }
+  .battle-stage-crowded .player-art {
+    width: 4.3rem;
+  }
+  .battle-foes-row > .battle-unit {
+    translate: none;
+  }
+  .battle-ground {
+    height: 150vh;
+  }
+  .battle-stage-crowded .battle-ground {
+    top: 24%;
+  }
+  .enemy-art[data-size='boss'] {
+    --grow: 1.45;
+  }
+}
+
+/* ---------- 引いたカメラ ---------- */
+/* 手前の大きな手札に対して、奥で小さく向き合わせる。立ち位置は、せり上がったカードのすぐ上までそろえて下げる。
+   HPと予告は、絵ほどは縮めず、離れて見ても読める大きさを保つ */
+@media (width >= 40rem) {
+  .battle-stage {
+    align-content: end;
+    /* 状態異常の行の余白だけ、手札の側へはみ出す */
+    margin-bottom: -1.25rem;
+  }
+  /* 地平線は、主人公の胸の高さ。6.2rem は足元の表示の高さ */
+  .battle-ground {
+    top: calc(100% - 6.2rem - var(--keeper) * var(--figure) * 0.7);
+  }
+  .battle {
+    --depth: min(2.4rem, 4dvh);
+  }
+  .battle-unit {
+    max-width: 15rem;
+  }
+  .battle-unit:has([data-size='boss']) {
+    max-width: 20rem;
+  }
+  .unit-status {
+    --shield: 2.6rem;
+    max-width: 12.5rem;
+  }
+  .unit-name {
+    font-size: 0.8125rem;
+  }
+  .hp-bar {
+    height: 1.35rem;
+  }
+  .hp-value {
+    font-size: 1.0625rem;
+  }
+  .intent-box {
+    margin-bottom: 0.6rem;
+  }
+  .battle-unit:has([data-size='boss']) .intent-box {
+    margin-bottom: 1.1rem;
+  }
+  .battle-foes .intent-chip {
+    --size: 1.35rem;
+  }
+  .battle-foes .intent-crowded .intent-chip {
+    --size: 1.25rem;
+  }
+  .battle-foes .intent-chip:is([data-intent='buff'], [data-intent='debuff']) {
+    --size: 1rem;
+  }
+  .hp-change {
+    font-size: 1.4rem;
+  }
+  /* はみ出した状態異常の行にも触れられるように、空いている所は素通りさせる */
+  .battle-bottom {
+    pointer-events: none;
+  }
+  .battle-bottom > * {
+    pointer-events: auto;
+  }
+}

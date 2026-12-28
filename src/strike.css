@@ -1,0 +1,440 @@
+/* 斬撃・飛沫・バリア。形は components/StrikeFx.tsx、始まる時刻は --delay で受け取る */
+
+/* 体は足元を軸に傾く（動きは fx/unitMotion.ts） */
+[data-pose] {
+  transform-origin: 50% 94%;
+}
+
+/* 絵の大きさに合わせて広がるので、ボスには大きく出る。
+   小さい敵でも見えるように、下限を決める */
+.fx {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(150%, 9rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.fx-one,
+.fx-layer {
+  position: absolute;
+  inset: 0;
+}
+.fx-layer {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fx-one {
+  filter: drop-shadow(0 0 5px var(--fx));
+}
+.fx-tint {
+  fill: var(--fx);
+}
+.fx-line {
+  stroke: var(--fx);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fx-damage {
+  --fx: #ffb03a;
+}
+/* 太刀筋の色は、役職の武器に合わせる */
+[data-role='pirate'] .fx-damage {
+  --fx: #ff7a3d;
+}
+[data-role='assassin'] .fx-damage {
+  --fx: #ff6fb4;
+}
+[data-role='summoner'] .fx-damage {
+  --fx: #5cf5d8;
+}
+[data-role='trickster'] .fx-damage {
+  --fx: #ffcf3f;
+}
+[data-role='engineer'] .fx-damage {
+  --fx: #5cb8ff;
+}
+[data-role='stargazer'] .fx-damage {
+  --fx: #a98bff;
+}
+.battle .fx-damage.fx-on-player {
+  --fx: #ff4a3a;
+}
+.fx-guard,
+.fx-block {
+  --fx: #59c4ff;
+}
+.fx-poison {
+  --fx: #9ad82a;
+}
+.fx-debuff {
+  --fx: #b26bff;
+}
+.fx-buff {
+  --fx: #ffc94a;
+}
+.fx-heal {
+  --fx: #6fe39a;
+}
+
+/* 太刀筋の先が走り、あとから根元が消えていく */
+.fx-slash {
+  animation: fx-slash 0.24s linear var(--delay) both;
+}
+.fx-slash-late {
+  animation-delay: calc(var(--delay) + 35ms);
+}
+@keyframes fx-slash {
+  0% {
+    clip-path: inset(-20% 100% -20% -10%);
+  }
+  30% {
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+  50% {
+    clip-path: inset(-20% -10% -20% 10%);
+  }
+  100% {
+    clip-path: inset(-20% -10% -20% 110%);
+  }
+}
+.fx-sparks {
+  animation: fx-sparks 0.3s cubic-bezier(0.1, 0.8, 0.3, 1) var(--delay) both;
+}
+@keyframes fx-sparks {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  1%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2) rotate(8deg);
+  }
+}
+/* 飛び散る光の粒 */
+.fx-chip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(17px * var(--size));
+  height: calc(5px * var(--size));
+  margin: calc(-2.5px * var(--size)) calc(-8.5px * var(--size));
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ffb02e, #fff 65%);
+  box-shadow: 0 0 6px 1px #ffc24a;
+  animation: fx-chip 0.25s cubic-bezier(0.1, 0.7, 0.45, 1) var(--delay) both;
+}
+@keyframes fx-chip {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(12px) scaleX(0.5);
+  }
+  1%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(var(--far)) scale(0.45);
+  }
+}
+
+/* ---------- 弾き飛ぶダメージの数字 ---------- */
+.popup-fling {
+  position: absolute;
+  translate: -50% -50%;
+  animation: popup-fling 0.85s linear var(--delay) both;
+}
+@keyframes popup-fling {
+  to {
+    transform: translateX(var(--x));
+  }
+}
+.popup-hop {
+  display: block;
+  animation: popup-hop 0.85s linear var(--delay) both;
+}
+@keyframes popup-hop {
+  0% {
+    opacity: 0;
+    scale: 1.9;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.15, 0.65, 0.45, 1);
+  }
+  1% {
+    opacity: 1;
+  }
+  14% {
+    scale: 0.92;
+  }
+  22% {
+    scale: 1;
+  }
+  40% {
+    transform: translateY(calc(var(--y) * -1));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.55);
+  }
+  72% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.7;
+    transform: translateY(calc(var(--y) * 0.3));
+  }
+}
+/* 赤い行動予告の上を通っても読めるように、濃い縁を付ける */
+.popup-light {
+  color: #ffe3d6;
+  -webkit-text-stroke: 6px #7a0d10;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #2a0304, 0 0 10px black;
+}
+.popup-light.text-shield {
+  color: #d8f1ff;
+  -webkit-text-stroke-color: #12476b;
+}
+.popup-heavy {
+  color: #ffd52e;
+  -webkit-text-stroke: 7px #c4160c;
+  paint-order: stroke fill;
+  text-shadow: 0 0 16px #ff4a1c, 0 4px 0 #4a0502;
+}
+.popup-reap {
+  /* 浮かび上がる髑髏を隠さないように、下に出す */
+  margin-top: 6.5rem;
+  color: #f3d6ff;
+  -webkit-text-stroke: 8px #4a0a7a;
+  paint-order: stroke fill;
+  text-shadow: 0 0 18px #b44dff, 0 4px 0 #1a0230;
+}
+/* 狭い画面では、端の敵の数字がはみ出さないように、横へ飛ぶ幅を抑える */
+@media (width < 40rem) {
+  @keyframes popup-fling {
+    to {
+      transform: translateX(calc(var(--x) * 0.45));
+    }
+  }
+}
+
+.fx-star {
+  animation: fx-star 0.16s ease-out var(--delay) both;
+}
+@keyframes fx-star {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  1% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.35) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(20deg);
+  }
+}
+
+.fx-parry {
+  animation: fx-parry 0.34s ease-out var(--delay) both;
+}
+@keyframes fx-parry {
+  0% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  18%,
+  50% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.fx-splat {
+  animation: fx-splat 0.36s ease-out var(--delay) both;
+}
+@keyframes fx-splat {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  25%,
+  45% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3) translateY(8%);
+  }
+}
+.fx-drop {
+  animation: fx-drop 0.46s cubic-bezier(0.1, 0.7, 0.4, 1) var(--delay) both;
+}
+@keyframes fx-drop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  10%,
+  60% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(var(--x), var(--y));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.1), calc(var(--y) + 14%)) scale(0.5);
+  }
+}
+.fx-ripple {
+  transform-origin: 50% 79%;
+  animation: fx-ripple 0.5s ease-out var(--delay) both;
+}
+.fx-ripple-late {
+  animation-delay: calc(var(--delay) + 90ms);
+}
+@keyframes fx-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.fx-dome {
+  transform-origin: 50% 80%;
+  animation: fx-dome 0.52s ease-out var(--delay) both;
+}
+@keyframes fx-dome {
+  0% {
+    opacity: 0;
+    transform: scale(0.8, 0.1);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  60% {
+    opacity: 0.9;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.fx-halo {
+  animation: fx-halo 0.48s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) both;
+}
+.fx-halo-late {
+  animation-delay: calc(var(--delay) + 90ms);
+}
+@keyframes fx-halo {
+  0% {
+    opacity: 0;
+    transform: translateY(6%) scaleX(0.5);
+  }
+  20%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-62%) scaleX(0.8);
+  }
+}
+
+/* ---------- 全体攻撃の横一閃 ---------- */
+.fx-row {
+  position: absolute;
+  inset: 15% -4% 20%;
+  z-index: 4;
+  pointer-events: none;
+}
+.fx-wide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 7px var(--fx));
+  animation: fx-slash 0.3s linear var(--delay) both;
+}
+
+/* ---------- 照準の矢印 ---------- */
+.aim-arrow {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+}
+.aim-spine,
+.aim-glow {
+  fill: none;
+  stroke: rgb(70 4 8 / 0.7);
+  stroke-width: 17;
+  stroke-linecap: round;
+}
+.aim-glow {
+  stroke: rgb(215 30 28 / 0.75);
+  stroke-width: 10;
+}
+.aim-link,
+.aim-head {
+  fill: #ff3b30;
+  stroke: #fff0e6;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.aim-head {
+  fill: #f0281e;
+  stroke-width: 2;
+}
+[data-aiming] [data-enemy] {
+  cursor: crosshair;
+}
+[data-aiming] .enemy-targeted::after {
+  --edge: #ff5247;
+}
+[data-aiming] .enemy-targeted::before {
+  background: radial-gradient(closest-side, rgb(255 120 100 / 0.9), rgb(240 50 40 / 0.55) 55%, transparent);
+  box-shadow: 0 0 0 2px #ff5247, 0 0 22px 6px rgb(255 60 50 / 0.65);
+}
+/* 構えている間は、となりのカードを押せるように、広げた当たり判定を外す */
+.battle-hand [data-held] .card-lift::after {
+  display: none;
+}
+.battle-hand [data-held] .card-face {
+  box-shadow: 0 0 0 3px #ff5247, 0 0 26px 6px rgb(255 70 55 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-row,
+  .fx {
+    display: none;
+  }
+}

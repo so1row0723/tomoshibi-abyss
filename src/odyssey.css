@@ -1,0 +1,92 @@
+/*
+ * 超ロングモードだけの見た目。各幕の色と背景は、もとの世界の CSS がそのまま効く。
+ * ここにあるのは、50階層目の「創世の玉座」（<html data-finale="on">）と、制覇トロフィー。
+ */
+[data-finale='on'] {
+  --color-abyss: #0b0720;
+  --color-trench: #1c1244;
+  --color-tide: #4a3690;
+  --color-foam: #f6f0ff;
+  --color-mist: #c4b6ec;
+  --color-lamp: #ffd76a;
+  --color-coral: #ff6f8e;
+}
+/* 星雲の渦。石の壁は、もう残っていない */
+[data-finale='on'] main {
+  background:
+    radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+    radial-gradient(2px 2px at 27% 42%, #cfe8ff, transparent),
+    radial-gradient(3px 3px at 38% 11%, #ffe9b0, transparent),
+    radial-gradient(2px 2px at 49% 31%, #fff, transparent),
+    radial-gradient(2px 2px at 61% 14%, #e6c8ff, transparent),
+    radial-gradient(3px 3px at 73% 38%, #fff, transparent),
+    radial-gradient(2px 2px at 86% 9%, #bff4ff, transparent),
+    radial-gradient(2px 2px at 93% 29%, #fff, transparent),
+    radial-gradient(2px 2px at 6% 37%, #ffe9b0, transparent),
+    radial-gradient(38% 34% at 72% 30%, rgb(190 90 255 / 0.55), transparent 75%),
+    radial-gradient(34% 26% at 24% 24%, rgb(40 170 230 / 0.42), transparent 75%),
+    radial-gradient(60% 24% at 50% 52%, rgb(255 100 170 / 0.28), transparent 75%),
+    linear-gradient(#0a0626, #1b0f4a 45%, #070414);
+  background-attachment: fixed;
+}
+[data-finale='on'][data-world] .battle-ground {
+  filter: hue-rotate(228deg) saturate(1.7) brightness(0.8);
+}
+/* 創造主は、ほかの大ボスよりひとまわり大きい */
+[data-finale='on'] .enemy-art[data-size='boss'] {
+  --grow: 2.7;
+}
+@media (width < 40rem) {
+  [data-finale='on'] .enemy-art[data-size='boss'] {
+    --grow: 1.8;
+  }
+}
+[data-finale='on'] .torch {
+  display: none;
+}
+[data-finale='on'] .sky-warp {
+  background: radial-gradient(circle, #05020f 14%, #3c1a8c 46%, #0a0426);
+}
+[data-finale='on'] .sky-warp-text,
+.sky-warp-dark .sky-warp-text {
+  color: #fbeeff;
+  text-shadow: 0 0 14px #a03cff, 0 0 30px #a03cff;
+}
+.sky-warp-dark {
+  background: radial-gradient(circle, #05020f 14%, #3c1a8c 46%, #0a0426);
+}
+.sky-warp-dark .sky-warp-rays {
+  background: repeating-conic-gradient(rgb(190 120 255 / 0.4) 0 7deg, transparent 11deg 18deg, rgb(190 120 255 / 0.4) 22.5deg);
+}
+.sky-warp-dark .sky-warp-spark {
+  background: #8ff0ff;
+}
+
+/* ---------- 制覇トロフィー ---------- */
+.long-trophy {
+  filter: drop-shadow(0 0 5px rgb(180 140 255 / 0.9));
+}
+.window-stand {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+/* 窓の下の縁に付く、小さな銘板 */
+.trophy-plate {
+  position: absolute;
+  bottom: -0.35rem;
+  padding: 0.1rem 0.7rem;
+  border: 2px solid #8a5414;
+  border-radius: 6px;
+  color: #3a2008;
+  background: linear-gradient(#fff0b8, #e8b84a);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  white-space: nowrap;
+}
+.badge-trophy {
+  width: 3.5rem;
+  flex-shrink: 0;
+}

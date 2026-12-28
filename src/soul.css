@@ -1,0 +1,343 @@
+/* グリーン専用の「ヒーロー魂」のゲージと、超必殺技のカットイン。形は components/HeroSoul.tsx */
+
+/* ---------- ゲージ ---------- */
+/* 主人公の頭の上に浮かせる。高さを取らないので、立ち位置は変わらない */
+.soul-gauge {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 21;
+  width: 10.5rem;
+  translate: -50%;
+}
+.soul-label {
+  display: block;
+  color: #a5ffb9;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.1rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.soul-bar {
+  position: relative;
+  display: block;
+  height: 1.15rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(0 12 5 / 0.82);
+  box-shadow: 0 0 0 2px #04170b, 0 0 0 3.5px #4dff86, 0 0 14px 3px rgb(60 255 125 / 0.55);
+}
+.soul-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 99px;
+  background: linear-gradient(rgb(255 255 255 / 0.55), transparent 45%), linear-gradient(90deg, #0c9a46, #4dff86 80%, #eaffb0);
+  transition: width 0.45s 0.2s;
+}
+.soul-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.soul-button {
+  position: relative;
+  width: 100%;
+  padding: 0.55rem 0.3rem;
+  border: 2px solid #fffbd0;
+  border-radius: 12px;
+  color: #06260f;
+  background: linear-gradient(100deg, #4dff86, #fff27a 35%, #ffc93a 55%, #4dff86) 0 0 / 220% 100%;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.25;
+  cursor: pointer;
+  animation:
+    soul-sheen 1.4s linear infinite,
+    soul-aura 0.75s ease-in-out infinite alternate;
+}
+.soul-button:hover {
+  filter: brightness(1.15);
+}
+.soul-button:active {
+  scale: 0.95;
+}
+.soul-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.soul-button:disabled {
+  filter: saturate(0.45) brightness(0.75);
+  cursor: wait;
+}
+@keyframes soul-sheen {
+  to {
+    background-position: -220% 0;
+  }
+}
+@keyframes soul-aura {
+  from {
+    box-shadow: 0 0 10px 2px rgb(77 255 134 / 0.75), 0 0 26px 6px rgb(255 201 58 / 0.4);
+  }
+  to {
+    box-shadow: 0 0 18px 6px rgb(120 255 160 / 0.95), 0 0 52px 16px rgb(255 201 58 / 0.7);
+  }
+}
+@media (width < 40rem) {
+  .soul-gauge {
+    width: 8.5rem;
+  }
+  /* 敵が並ぶときは、主人公のHPが右に来るので、その先に置く */
+  .battle-stage-crowded .soul-gauge {
+    bottom: 18%;
+    left: calc(100% + 11.2rem);
+    width: 5.8rem;
+    translate: none;
+  }
+  .soul-label {
+    font-size: 0.75rem;
+  }
+  .soul-button {
+    padding-inline: 0;
+    font-size: 0.8rem;
+  }
+}
+
+/* 超必殺技のダメージは、カットインのあとで減って見えるようにする */
+[data-soul] .battle-foes .hp-bar > div {
+  transition-delay: 2.2s;
+}
+[data-soul] .battle-foes .hp-bar > div:first-child {
+  transition-delay: 2.6s;
+}
+
+/* ---------- 変身カットイン ----------
+   0ms 暗転 → 130ms 斜めの閃光 → 330ms 影 → 700ms 上着を脱ぐ → 820ms 本気の姿 → --burst 爆発して戻る */
+.soul-cut {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #0c4a26, #02140a 55%, #000);
+  animation:
+    soul-dark 0.09s linear both,
+    soul-out 0.28s ease-in var(--burst) forwards;
+}
+@keyframes soul-dark {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes soul-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* 集中線。中央は空ける */
+.soul-lines {
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(from 3deg, transparent 0 4deg, rgb(255 226 110 / 0.75) 4.6deg 5.1deg, transparent 5.8deg 9deg, rgb(90 255 150 / 0.75) 9.6deg 10.6deg, transparent 11.2deg 13deg);
+  mask: radial-gradient(closest-side, transparent 34%, black 72%);
+  animation:
+    soul-appear 0.12s linear 0.16s backwards,
+    soul-lines 0.22s steps(2) 0.16s infinite;
+}
+@keyframes soul-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes soul-lines {
+  to {
+    transform: rotate(7deg) scale(1.06);
+  }
+}
+.soul-bolts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #f7ffdf;
+  stroke-width: clamp(4px, 0.6vw, 9px);
+  stroke-linejoin: bevel;
+  filter: drop-shadow(0 0 6px #5dff93) drop-shadow(0 0 18px #ffd23f);
+  animation: soul-bolts 0.62s linear 0.13s both;
+}
+.soul-bolts path {
+  vector-effect: non-scaling-stroke;
+}
+@keyframes soul-bolts {
+  0%,
+  28%,
+  52%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  20%,
+  34%,
+  44%,
+  60%,
+  78% {
+    opacity: 1;
+  }
+}
+/* 左下から右上へ走り抜ける刃 */
+.soul-slash {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  background: linear-gradient(transparent, #3dff7d 25%, #fff 50%, #3dff7d 75%, transparent);
+  clip-path: polygon(0 50%, 30% 0, 100% 50%, 30% 100%);
+  rotate: -24deg;
+  animation: soul-slash 0.42s cubic-bezier(0.1, 0.8, 0.2, 1) calc(0.13s + var(--lag)) both;
+}
+.soul-slash-gold {
+  background: linear-gradient(transparent, #ffc52e 25%, #fffbe0 50%, #ffc52e 75%, transparent);
+}
+@keyframes soul-slash {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(14%) scaleY(0.1);
+  }
+}
+
+/* 敵のいる右を向かせる */
+.soul-figure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  scale: -1 1;
+}
+.soul-figure > svg {
+  grid-area: 1 / 1;
+  height: min(78dvh, 92vw);
+  max-width: 96vw;
+  overflow: visible;
+}
+.soul-before {
+  scale: 0.86;
+  filter: brightness(0) drop-shadow(0 0 3px #8dffb0) drop-shadow(0 0 16px #35f07a);
+  animation: soul-before 0.52s ease-out 0.33s both;
+}
+@keyframes soul-before {
+  0% {
+    opacity: 0;
+    transform: translateY(6%) scale(0.92);
+  }
+  25%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3%) scale(1.06, 1.1);
+  }
+}
+.soul-figure > .soul-coat {
+  height: min(40dvh, 46vw);
+  animation: soul-coat 0.75s cubic-bezier(0.15, 0.6, 0.4, 1) 0.68s both;
+}
+@keyframes soul-coat {
+  0% {
+    opacity: 0;
+    transform: translateY(-6%);
+  }
+  8% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(150%, -115%) rotate(250deg) scale(0.7);
+  }
+}
+.soul-after {
+  filter: drop-shadow(0 0 5px #eaffb0) drop-shadow(0 0 26px #4dff86) drop-shadow(0 0 60px rgb(255 201 58 / 0.7));
+  animation:
+    soul-after 0.3s cubic-bezier(0.15, 1.5, 0.4, 1) 0.82s backwards,
+    soul-push 1s linear 1.12s forwards;
+}
+@keyframes soul-after {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes soul-push {
+  to {
+    transform: scale(1.09);
+  }
+}
+/* 姿が変わる瞬間の閃光 */
+.soul-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff, #eaffa8 35%, #4dff86 75%);
+  animation: soul-flash 0.42s ease-out 0.76s both;
+}
+@keyframes soul-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+}
+/* 最後の爆発 */
+.soul-boom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 25%, #fff2a0 48%, #ffc02e 66%, rgb(60 255 125 / 0.8) 84%, transparent);
+  animation: soul-boom 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--burst) - 0.13s) both;
+}
+@keyframes soul-boom {
+  0% {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soul-flash,
+  .soul-boom,
+  .soul-slash,
+  .soul-bolts,
+  .soul-coat {
+    display: none;
+  }
+}

@@ -1,0 +1,316 @@
+/* 星屑スターと、潮の聖剣の鍛造。形は components/Stars.tsx と StrikeFx.tsx */
+
+.star-mark {
+  overflow: visible;
+}
+.star-mark-body {
+  fill: #ffc933;
+  stroke: #fff3bf;
+}
+
+/* ---------- 残りのスター ---------- */
+/* エナジーの宝珠と並べる。置き場所は ui.css の .battle-bottom の段組み */
+.battle-energy {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: center;
+  display: flex;
+  align-items: flex-end;
+  /* 押しのけられたカードが左端まで来ても、残りの数が隠れないようにする */
+  z-index: 21;
+  margin-bottom: 0.75rem;
+}
+.star-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.75rem;
+  height: 4.75rem;
+  margin-left: -0.15rem;
+  filter: drop-shadow(0 0 9px rgb(255 205 70 / 0.85));
+}
+.star-orb > .star-mark {
+  animation: star-glow 1.8s ease-in-out infinite alternate;
+}
+@keyframes star-glow {
+  to {
+    scale: 1.05;
+    filter: brightness(1.13);
+  }
+}
+.star-orb-empty {
+  filter: none;
+}
+.star-orb-empty > .star-mark {
+  animation: none;
+}
+.star-orb-empty .star-mark-body {
+  fill: #39424a;
+  stroke: #8b98a3;
+}
+.star-orb-empty > .star-mark > :last-of-type {
+  opacity: 0.15;
+}
+.star-count {
+  position: relative;
+  margin-top: 0.3rem;
+  color: white;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 5px #6b3a00;
+  paint-order: stroke fill;
+}
+.star-orb-empty .star-count {
+  color: var(--color-mist);
+  -webkit-text-stroke-color: #10161a;
+}
+.star-label {
+  position: absolute;
+  bottom: -0.65rem;
+  color: #ffeeb0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.star-gain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.star-gain i,
+.star-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.star-gain i {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: -0.45rem;
+  background: #fff6cf;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: star-gather 0.5s ease-in calc(var(--delay) + var(--late)) both;
+}
+@keyframes star-gather {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(var(--far)) scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateX(calc(var(--far) * 0.9)) scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(0) scale(0.5);
+  }
+}
+.star-flash {
+  width: 7rem;
+  height: 7rem;
+  margin: -3.5rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 250 210 / 0.95), rgb(255 205 80 / 0.5) 45%, transparent);
+  animation: star-flash 0.4s ease-out calc(var(--delay) + 0.42s) both;
+}
+@keyframes star-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+/* 狭い画面では横に並ばないので、宝珠の左上に重ねる */
+@media (width < 40rem) {
+  .battle-energy {
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+  .battle-energy > .star-orb {
+    position: absolute;
+    top: -2.45rem;
+    left: -0.35rem;
+    width: 3.3rem;
+    height: 3.3rem;
+    margin: 0;
+  }
+  .star-count {
+    font-size: 1.35rem;
+  }
+  .star-label {
+    display: none;
+  }
+}
+@media (width >= 40rem) and (height < 46rem) {
+  .star-orb {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+  .star-count {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- カードのスター消費 ---------- */
+.card-cost-paired {
+  left: calc(50% - 2.95rem);
+}
+.card-star {
+  position: absolute;
+  top: -1.6rem;
+  left: calc(50% - 0.2rem);
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  filter: drop-shadow(0 0 1px rgb(5 8 16)) drop-shadow(0 0 5px rgb(255 205 70 / 0.8));
+}
+.card-star > span {
+  margin-top: 0.25rem;
+  -webkit-text-stroke: 5px #6b3a00;
+  paint-order: stroke fill;
+}
+.card-star-all {
+  font-size: 1.2rem;
+}
+.card-star-short {
+  filter: drop-shadow(0 0 1px rgb(5 8 16));
+}
+.card-star-short .star-mark-body {
+  fill: #b3281a;
+  stroke: #ff9a8c;
+}
+.card-star-short > span {
+  -webkit-text-stroke-color: #3d0704;
+}
+
+/* ---------- 潮の聖剣 ---------- */
+.card-forged .card-art {
+  background: radial-gradient(80% 90% at 50% 100%, #ffe59a, transparent 70%), linear-gradient(#174f86, #0b2a55);
+}
+.card-forged .card-mark {
+  color: #fff4c4;
+}
+.card-forged.card-ready .card-face {
+  box-shadow: 0 0 0 2px #ffe08a, 0 0 18px 3px rgb(120 200 255 / 0.65);
+}
+/* 鍛えてダメージが変わると、文字ごと入れ替わるので、そのたびに光る */
+.hand-card .card-forged .card-effect > div {
+  animation: forge-flash 0.6s ease-out;
+}
+@keyframes forge-flash {
+  0% {
+    scale: 1.5;
+    filter: brightness(2.4);
+  }
+}
+
+/* ---------- 星がきらめく演出 ---------- */
+.fx-star-gain,
+.fx-forge,
+.fx-whet {
+  --fx: #ffd34a;
+}
+.fx-twinkle {
+  animation: fx-twinkle 0.6s ease-out calc(var(--delay) + var(--late)) both;
+}
+@keyframes fx-twinkle {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 14%)) scale(0.1) rotate(-40deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) - 22%)) scale(0.3) rotate(50deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-orb > .star-mark,
+  .hand-card .card-forged .card-effect > div {
+    animation: none;
+  }
+  .star-gain {
+    display: none;
+  }
+}
+
+/* ---------- 星詠みの占術（ScryModal） ---------- */
+.scry-card {
+  position: relative;
+  transition: translate 0.18s ease-out, opacity 0.18s;
+}
+.scry-card[data-thrown] {
+  translate: 0 0.6rem;
+}
+.scry-card[data-thrown] .card {
+  filter: grayscale(0.85) brightness(0.6);
+}
+.scry-mark {
+  display: block;
+  width: fit-content;
+  margin: 0.5rem auto 0;
+  padding: 0.1rem 0.8rem;
+  border-radius: 999px;
+  background: #1f5a3c;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.scry-card[data-thrown] .scry-mark {
+  background: #a3123f;
+}
+.scry-done,
+.scry-return {
+  padding: 0.6rem 1.6rem;
+  border: 2px solid #fff3bf;
+  border-radius: 0.6rem;
+  background: #4b3a9c;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+.scry-done:hover,
+.scry-return:hover {
+  background: #6350c4;
+}
+/* 戦いを見ている間、占いに戻るボタン */
+.scry-return {
+  position: fixed;
+  z-index: 60;
+  top: 7.5rem;
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: 0 0 18px rgb(169 139 255 / 0.9);
+}
+
+/* 次の戦闘へ引き継ぐスター。狭い画面では、1段目に入りきらないので、レリックの列の右端に出す */
+@media (width < 640px) {
+  .top-legacy {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 0.25rem);
+    right: 0.5rem;
+    background: rgb(4 19 26 / 0.9);
+  }
+  .top-bar:has(.top-legacy) {
+    position: relative;
+  }
+}

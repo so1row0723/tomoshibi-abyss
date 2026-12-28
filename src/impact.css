@@ -1,0 +1,279 @@
+/* 海の泡、被弾、敗北の演出。時間は fx/timing.ts と fx/impact.ts から受け取る */
+
+/* 画面が揺れてもスクロールバーを出さない（clip なので sticky は効いたまま） */
+#root {
+  overflow: clip;
+}
+
+/* ---------- 海の泡 ---------- */
+.sea-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+/* 後ろの海が見えるように、画面側の背景を外す */
+.sea-backdrop ~ main {
+  background: none;
+}
+.bubble {
+  position: absolute;
+  bottom: -60px;
+  width: var(--size);
+  aspect-ratio: 1;
+  opacity: 1;
+  transition: opacity 0.9s ease-out;
+  animation: bubble-rise var(--time) linear var(--start) infinite;
+}
+.bubble-gone {
+  opacity: 0;
+}
+.bubble i,
+.fall-ocean .fall-particle {
+  border: 1.5px solid rgb(190 236 246 / 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 9%, rgb(160 220 235 / 0.16) 24%, rgb(160 220 235 / 0.06) 60%, rgb(190 236 246 / 0.3));
+}
+.bubble i {
+  display: block;
+  height: 100%;
+  opacity: 0.8;
+  animation: bubble-sway 2.6s ease-in-out var(--start) infinite alternate;
+}
+@keyframes bubble-rise {
+  to {
+    transform: translateY(calc(-100vh - 120px));
+  }
+}
+@keyframes bubble-sway {
+  from {
+    transform: translateX(-9px) scale(0.94);
+  }
+  to {
+    transform: translateX(9px) scale(1.06);
+  }
+}
+
+/* ---------- 被弾 ---------- */
+/* 連続攻撃でも点滅させず、最初の1発で赤くなり、最後の1発のあとに引く */
+.hurt-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 48%, rgb(225 20 20 / 0.42) 78%, rgb(190 0 0 / 0.88));
+  animation:
+    hurt-in 0.07s ease-out var(--start) backwards,
+    hurt-out 0.45s ease-in calc(var(--start) + var(--length) + 0.1s) forwards;
+}
+@keyframes hurt-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hurt-out {
+  to {
+    opacity: 0;
+  }
+}
+.popup-hurt {
+  color: #ff3030;
+  -webkit-text-stroke: 2px #fff;
+  paint-order: stroke fill;
+}
+
+/* ---------- 敗北 ---------- */
+.fall {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+}
+.fall-out {
+  pointer-events: none;
+}
+.fall-shade {
+  position: absolute;
+  inset: 0;
+  animation: fall-shade calc(var(--fall) * 0.92) ease-in var(--at) both;
+}
+@keyframes fall-shade {
+  from {
+    opacity: 0;
+  }
+}
+.fall-out .fall-shade {
+  animation: fall-lift var(--fade) ease-out both;
+}
+@keyframes fall-lift {
+  to {
+    opacity: 0;
+  }
+}
+.fall-particle {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+}
+
+/* 海：泡に包まれ、紺色の深みへ沈む */
+.fall-ocean .fall-shade {
+  background: linear-gradient(#071a4a, #030b28 60%, #01040f);
+}
+.fall-ocean .fall-particle {
+  bottom: -70px;
+  border-color: rgb(210 240 255 / 0.85);
+  animation: fall-bubble 0.9s cubic-bezier(0.4, 0, 0.8, 0.7) calc(var(--at) + var(--after)) backwards;
+}
+@keyframes fall-bubble {
+  50% {
+    transform: translate(var(--sway), -50vh);
+  }
+  to {
+    transform: translate(0, calc(-100vh - 140px)) scale(1.3);
+  }
+}
+.falling-ocean {
+  animation: fall-sink 1.8s ease-in var(--at) both;
+}
+@keyframes fall-sink {
+  to {
+    transform: translateY(22vh) rotate(2.5deg);
+  }
+}
+
+/* ダンジョン：斬られ、松明の火が2度またたいて消える */
+.fall-dungeon .fall-shade {
+  background: radial-gradient(circle at 50% 70%, #0a0504, #000);
+}
+.fall-in.fall-dungeon .fall-shade {
+  animation-name: fall-snuff;
+  animation-timing-function: linear;
+}
+@keyframes fall-snuff {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.55;
+  }
+  34% {
+    opacity: 0.3;
+  }
+  56% {
+    opacity: 0.8;
+  }
+  66% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.fall-dungeon ~ div .flame {
+  animation: fall-flame 0.9s ease-in var(--at, 0.3s) both;
+}
+@keyframes fall-flame {
+  to {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+.fall-slash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130vmax;
+  height: 26px;
+  margin: -13px 0 0 -65vmax;
+  background: linear-gradient(#ff2a1c 25%, #ffd9cf 50%, #ff2a1c 75%);
+  clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
+  filter: drop-shadow(0 0 12px red);
+  animation: fall-slash 0.62s cubic-bezier(0.1, 0.8, 0.3, 1) calc(var(--at) + var(--after)) both;
+}
+.fall-slash-0 {
+  --after: 0ms;
+  rotate: -34deg;
+}
+.fall-slash-1 {
+  --after: 200ms;
+  rotate: 28deg;
+}
+.fall-slash-2 {
+  --after: 430ms;
+  rotate: -72deg;
+}
+@keyframes fall-slash {
+  0% {
+    opacity: 1;
+    transform: translateX(-90vmax) scaleX(0.3);
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+}
+.fall-dungeon .fall-particle {
+  bottom: -20px;
+  border-radius: 50%;
+  background: #b79a7c;
+  filter: blur(2px);
+  animation: fall-dust 1.1s ease-out calc(var(--at) + var(--after)) both;
+}
+@keyframes fall-dust {
+  from {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--sway), var(--rise)) scale(2.2);
+  }
+}
+
+/* ファンタジー：光の粒になって散り、白く溶ける */
+.fall-fantasy .fall-shade {
+  background: #fffdf6;
+}
+.fall-fantasy .fall-particle {
+  top: 62%;
+  left: 50%;
+  background: radial-gradient(#fff 8%, #ffc224 30%, #f08c00);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: fall-scatter 1.35s cubic-bezier(0.1, 0.6, 0.4, 1) calc(var(--at) + var(--after)) both;
+}
+@keyframes fall-scatter {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  12%,
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(200deg) scale(1.6);
+  }
+}
+
+/* 動きを減らす設定では、揺れや粒を出さず、ゆっくりした暗転・明転だけを残す */
+@media (prefers-reduced-motion: reduce) {
+  .fall-particle,
+  .fall-slash {
+    display: none;
+  }
+  .falling-ocean {
+    animation: none !important;
+  }
+  .fall-in .fall-shade {
+    animation-name: fall-shade !important;
+    animation-duration: calc(var(--fall) * 0.92) !important;
+  }
+}

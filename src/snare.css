@@ -1,0 +1,108 @@
+/* ---------- 敵の特性 ---------- */
+/* 状態異常（丸）やパワー（角丸の四角）と見分けられる、金縁のひし形 */
+.passive-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: #ffd76a;
+  background: linear-gradient(#4a1a10, #1c0906);
+  border: 2px solid #ffb52e;
+  border-radius: 8px 2px;
+  box-shadow: 0 0 10px rgb(255 160 40 / 0.65);
+}
+.passive-spent {
+  color: #b9b3a2;
+  border-color: #7d776a;
+  background: #1a1816;
+  box-shadow: none;
+}
+.passive-badge {
+  position: absolute;
+  right: -0.4rem;
+  bottom: -0.3rem;
+  min-width: 1.15rem;
+  padding-inline: 0.2rem;
+  border-radius: 99px;
+  color: #fff3d0;
+  background: #7a1c10;
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.passive-spent + .passive-badge {
+  background: #35322d;
+}
+.passive-note {
+  color: #ffb52e;
+}
+.passive-now {
+  display: block;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+}
+
+/* ---------- 邪魔カード ---------- */
+.card.card-snare {
+  --rarity: #c23a8c;
+}
+.card-snare .card-face {
+  border: 3px dashed #ff7fc8;
+  background: linear-gradient(#2a1226, #0e060d 70%);
+}
+.card-snare .card-name {
+  color: #ffc4e6;
+}
+.card-snare.card:not(.card-ready) .card-face {
+  filter: none;
+}
+/* 数字は大きくせず、言葉を枠に収める */
+.card-snare .card-number {
+  font-size: 1em;
+  line-height: inherit;
+}
+/* 先に使わなければならないカードは、呼びかけるように光る */
+.card-compels .card-lift::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 20px 6px rgb(255 90 190 / 0.85);
+  animation: curse-breath 0.9s ease-in-out infinite alternate;
+}
+/* 手札の上に出す、邪魔カードの知らせ */
+.hand-notice {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  place-self: start center;
+  z-index: 21;
+  margin-top: 2.8rem;
+  padding: 0.25rem 0.9rem;
+  border: 1px solid #ff7fc8;
+  border-radius: 99px;
+  color: #ffe0f2;
+  background: rgb(50 10 38 / 0.92);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+@media (width < 60rem) {
+  .hand-notice {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+/* 狭い画面では、上の段と手札の間に1行もらう */
+@media (width < 40rem) {
+  .hand-notice {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+  }
+  .hand-notice + .battle-hand {
+    grid-row: 3;
+  }
+}

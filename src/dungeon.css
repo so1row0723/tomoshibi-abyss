@@ -1,0 +1,140 @@
+/*
+ * 深淵のダンジョンの見た目。App.tsx が <html data-world="dungeon"> を付けている間だけ効く。
+ * 画面はどれも index.css の @theme の色を使っているので、色はここで差し替えるだけでよい。
+ */
+[data-world='dungeon'] {
+  --color-abyss: #0f0c0b;
+  --color-trench: #26211e;
+  --color-tide: #4d443e;
+  --color-foam: #f3eadd;
+  --color-mist: #b8aa9c;
+  --color-lamp: #ff9f43;
+  --color-coral: #ff6450;
+  --color-shield: #a9bfd0;
+}
+
+/* 石積みの壁。上の両端が松明、下が角灯に照らされている */
+[data-world='dungeon'] main {
+  background:
+    radial-gradient(55% 40% at 50% 100%, rgb(255 140 50 / 0.2), transparent 70%),
+    radial-gradient(34rem 30rem at 0 24%, rgb(255 110 30 / 0.24), transparent 70%),
+    radial-gradient(34rem 30rem at 100% 24%, rgb(255 110 30 / 0.24), transparent 70%),
+    linear-gradient(rgb(15 12 11 / 0.35), rgb(15 12 11 / 0.8)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='128'%3E%3Cpath fill='%23110e0d' d='M0 0h192v128H0z'/%3E%3Cg fill='%2338322e'%3E%3Cpath d='M2 2h92v28H2zM162 34h30v28h-30zM0 34h62v28H0zM98 66h92v28H98zM66 98h92v28H66z'/%3E%3C/g%3E%3Cg fill='%23312b28'%3E%3Cpath d='M98 2h92v28H98zM66 34h92v28H66zM2 66h92v28H2zM0 98h62v28H0zM162 98h30v28h-30z'/%3E%3C/g%3E%3Cpath d='M4 3h88M100 3h88M68 35h88M164 35h28M0 35h60M4 67h88M100 67h88M68 99h88M164 99h28M0 99h60' stroke='%234a423c' stroke-width='2'/%3E%3Cpath d='m30 8 6 8-4 8M120 72l8 6-2 10M176 40l-6 8 4 8M90 104l6 6' fill='none' stroke='%231c1816' stroke-width='2'/%3E%3C/svg%3E")
+      var(--color-abyss);
+  background-attachment: fixed;
+}
+
+/* ---------- 松明 ---------- */
+.torch {
+  position: fixed;
+  top: 20vh;
+  z-index: 0;
+  width: 54px;
+  pointer-events: none;
+}
+.torch-left {
+  left: 2.5vw;
+}
+.torch-right {
+  right: 2.5vw;
+  scale: -1 1;
+}
+.torch-light {
+  position: absolute;
+  inset: -150px -170px auto;
+  height: 400px;
+  background: radial-gradient(closest-side, rgb(255 140 50 / 0.34), transparent);
+  animation: torch-light 1.1s ease-in-out infinite alternate;
+}
+@keyframes torch-light {
+  30% {
+    opacity: 0.75;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+}
+@media (width < 72rem) {
+  .torch {
+    display: none;
+  }
+}
+
+/* ---------- 迷宮図 ---------- */
+/* 岩盤に掘られた通路と部屋。背景の細い線は、行けない迷路 */
+[data-world='dungeon'] .chart {
+  background:
+    radial-gradient(60% 16% at 50% 4%, rgb(255 150 60 / 0.22), transparent),
+    linear-gradient(rgb(20 16 14 / 0.1), rgb(20 10 8 / 0.65) 85%, rgb(90 18 10 / 0.6)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath fill='%232f2925' d='M0 0h120v120H0z'/%3E%3Cpath d='M0 20h40v20H20v20M60 0v40h40V20h20M40 60h20v40H20V80H0M80 60v20h40M80 120v-20h20M60 60h40M40 120v-20M120 40v20' fill='none' stroke='%23453c36' stroke-width='4'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 0 8px #3d3530,
+    inset 0 0 0 10px #15110f,
+    inset 0 0 80px black,
+    0 12px 34px black;
+}
+[data-world='dungeon'] .trail-edge {
+  stroke: #0d0a09;
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+[data-world='dungeon'] .trail-floor {
+  stroke: #75685d;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+[data-world='dungeon'] .route-traveled {
+  stroke: #d9481c;
+  stroke-width: 6;
+}
+[data-world='dungeon'] .route-open {
+  stroke: #ffb35c;
+}
+[data-world='dungeon'] .map-node {
+  border-color: #a39485;
+  border-radius: 8px;
+  color: #f0e4d2;
+  background: #4a4038;
+}
+[data-world='dungeon'] .node-elite {
+  color: #ff8a70;
+  border-color: #c9452f;
+  background: #43201b;
+}
+[data-world='dungeon'] .node-rest {
+  color: #ffb35c;
+}
+[data-world='dungeon'] .node-shop {
+  color: #cfaef0;
+}
+[data-world='dungeon'] .node-event {
+  color: #9fe0d0;
+  border-color: #4f9c8c;
+}
+[data-world='dungeon'] .node-chest {
+  color: #ffd35c;
+  border-color: #d9a03c;
+  background: #55401c;
+}
+[data-world='dungeon'] .node-boss {
+  color: #ffc65c;
+  border-color: #ff7a2e;
+  background: #4d100c;
+}
+[data-world='dungeon'] .node-visited {
+  border-color: #d9481c;
+  background: #2b2420;
+}
+[data-world='dungeon'] .map-node[aria-current] {
+  box-shadow: 0 0 0 5px #d9481c, 0 0 24px 6px #ff7a2e;
+}
+
+/* 宝箱の海藻は、迷宮では苔の色になる */
+[data-world='dungeon'] .chest-weed {
+  fill: #5c6b34;
+}
