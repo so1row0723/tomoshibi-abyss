@@ -97,6 +97,31 @@ function noise(filter: BiquadFilterType, from: number, to: number, shape: Shape)
   source.start(start, Math.random() * 0.5, shape.length)
 }
 
+/** 声のような音。のこぎり波を、母音の響き2つに通す。mouth は [秒, 1つめの響き, 2つめの響き]（Hz） */
+function voice(from: number, to: number, length: number, mouth: [number, number, number][]) {
+  const ac = audio()
+  const start = ac.currentTime
+  const osc = ac.createOscillator()
+  osc.type = 'sawtooth'
+  osc.frequency.setValueAtTime(from, start)
+  osc.frequency.linearRampToValueAtTime(to, start + length)
+  const volume = ac.createGain()
+  volume.gain.setValueAtTime(0.0001, start)
+  volume.gain.linearRampToValueAtTime(0.9, start + 0.03)
+  volume.gain.setValueAtTime(0.9, start + length * 0.75)
+  volume.gain.linearRampToValueAtTime(0.0001, start + length)
+  volume.connect(master)
+  for (const formant of [1, 2] as const) {
+    const filter = ac.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.value = 7
+    mouth.forEach((shape, i) => filter.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](shape[formant], start + shape[0]))
+    osc.connect(filter).connect(volume)
+  }
+  osc.start(start)
+  osc.stop(start + length)
+}
+
 /** 息の足りないおもちゃのラッパ。軽い音で、しぼみながら音程がへなへなと下がる。wobble は震えの幅（Hz） */
 function horn(from: number, to: number, wobble: number, { at = 0, length, gain }: Shape) {
   const ac = audio()
@@ -361,6 +386,18 @@ const sounds = {
   /** 探知機の電子音。near は0〜1で、近いほど高い */
   beep(near: number) {
     tone('square', 700 + near * 900, 700 + near * 900, { length: 0.06, gain: 0.14 })
+  },
+  /** わざとずれた間隔（秒）で鳴る、時計のチクタク */
+  ticks(gap: number) {
+    for (let i = 0; i * gap < 3; i++) tone('square', i % 2 ? 1300 : 1700, i % 2 ? 900 : 1200, { at: i * gap, length: 0.05, gain: 0.3 })
+  },
+  /** 黒猫。「ニャーオ」 */
+  meow() {
+    voice(520, 380, 0.75, [[0, 350, 2200], [0.25, 850, 1500], [0.7, 450, 900]])
+  },
+  /** 「い・ま・だ！」と聞こえる、偽の合図 */
+  imada() {
+    voice(300, 360, 0.6, [[0, 280, 2300], [0.13, 280, 2200], [0.18, 250, 900], [0.25, 820, 1250], [0.33, 820, 1250], [0.37, 260, 1700], [0.42, 860, 1300], [0.6, 800, 1200]])
   },
   /** 隠し役職の乱入。雷が3度落ち、うなりが高まって、ヒーローの登場音になる。時刻は secret.css に合わせる */
   intrude() {

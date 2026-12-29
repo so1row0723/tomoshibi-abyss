@@ -1,0 +1,325 @@
+/* 幽霊船の遊戯室の「0.00秒のチキンレース」と「嘘つき海賊商人を見抜け！」 */
+
+/* ---------- 0.00秒のチキンレース ---------- */
+.chicken-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 24rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #24405c, #0a131d);
+  user-select: none;
+}
+.chicken-stage[data-quake] {
+  animation: chicken-quake 0.09s linear infinite alternate;
+}
+@keyframes chicken-quake {
+  from {
+    transform: translate(-9px, 4px) rotate(-1.2deg);
+  }
+  to {
+    transform: translate(9px, -5px) rotate(1.2deg);
+  }
+}
+.chicken-clock {
+  font-size: clamp(3.5rem, 16vw, 6rem);
+  font-weight: 900;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.chicken-clock[data-hidden] {
+  color: #7f95ab;
+  letter-spacing: -0.1em;
+}
+/* 出ても消えても、ほかの物の位置が変わらない高さにする */
+.chicken-fake {
+  height: 4rem;
+  color: #ffb3a6;
+  font-weight: 700;
+}
+.chicken-fake b {
+  display: inline-block;
+  min-width: 3.5rem;
+  text-align: center;
+  font-size: 2.75rem;
+  line-height: 4rem;
+  animation: chicken-pop 0.25s ease-out;
+}
+@keyframes chicken-pop {
+  from {
+    transform: scale(1.7);
+  }
+}
+.chicken-stop {
+  width: 11rem;
+  height: 5rem;
+  margin-top: 0.5rem;
+  border: 0.25rem solid #7c0f12;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(#ff6a5c, #c31a1a);
+  box-shadow: 0 0.4rem 0 #5d090b;
+  font-size: 1.6rem;
+  font-weight: 900;
+  touch-action: none;
+  cursor: pointer;
+}
+.chicken-cat,
+.chicken-ghost {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.chicken-cat {
+  bottom: 22%;
+  left: 0;
+  width: 13rem;
+  animation: chicken-cat 1.7s linear both;
+}
+@keyframes chicken-cat {
+  from {
+    left: -14rem;
+  }
+  25%,
+  75% {
+    bottom: 32%;
+  }
+  50% {
+    bottom: 22%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.chicken-ghost {
+  top: 12%;
+  width: 14rem;
+  opacity: 0.9;
+  animation: chicken-ghost 1.9s ease-in-out both;
+}
+@keyframes chicken-ghost {
+  from {
+    right: -15rem;
+  }
+  40%,
+  60% {
+    right: calc(50% - 7rem);
+    transform: scale(1.35) rotate(-6deg);
+  }
+  to {
+    right: 100%;
+  }
+}
+/* 光るのは1回だけ。点滅はさせない */
+.chicken-now {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #c31a1a;
+  font-size: clamp(3.5rem, 17vw, 7rem);
+  font-weight: 900;
+  -webkit-text-stroke: 3px #fff;
+  paint-order: stroke fill;
+  pointer-events: none;
+  animation: chicken-now 0.7s ease-out both;
+}
+@keyframes chicken-now {
+  from {
+    background: rgb(255 240 170 / 0.85);
+    transform: scale(1.25);
+  }
+  to {
+    background: transparent;
+  }
+}
+.chicken-lobby[data-rank='S'] {
+  background: radial-gradient(circle at 50% 25%, rgb(255 206 74 / 0.5), rgb(4 12 20 / 0.6) 65%);
+}
+.chicken-lobby[data-rank='SSS'] {
+  background:
+    radial-gradient(circle at 50% 25%, rgb(255 255 255 / 0.35), rgb(4 12 20 / 0.55) 60%),
+    repeating-conic-gradient(from 0deg at 50% 25%, #b8860b 0 12deg, #5b2a86 12deg 24deg);
+}
+.chicken-rank {
+  color: #cfd8e6;
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+  animation: chicken-stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.chicken-lobby[data-rank='A'] .chicken-rank {
+  color: #7fe89a;
+}
+.chicken-lobby[data-rank='S'] .chicken-rank {
+  color: #ffe27a;
+  text-shadow: 0 0 24px #ffb03a;
+}
+.chicken-lobby[data-rank='SSS'] .chicken-rank {
+  color: transparent;
+  background: linear-gradient(90deg, #ff6b6b, #ffe27a, #7fe89a, #7fd8ff, #d49bff);
+  background-clip: text;
+  font-size: 6.5rem;
+  filter: drop-shadow(0 0 14px #fff);
+}
+@keyframes chicken-stamp {
+  from {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* ---------- 嘘つき海賊商人 ---------- */
+.merchant-table {
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: rgb(4 12 20 / 0.6);
+}
+.merchant-timer {
+  position: relative;
+  flex: 1;
+  height: 1.3rem;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  border-radius: 99px;
+  overflow: hidden;
+  background: #10202c;
+}
+.merchant-timer span {
+  display: block;
+  height: 100%;
+  background: #2f7f9c;
+}
+.merchant-timer[data-hurry] span {
+  background: #c8372d;
+}
+.merchant-timer b {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.05rem;
+}
+.merchant-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4rem;
+  border: 2px solid rgb(255 255 255 / 0.2);
+  border-radius: 10px;
+  background: #2a2018;
+}
+.merchant-card[data-picked] {
+  border-color: #ff8d7a;
+}
+.merchant-card[data-liar] {
+  border-color: #8ff6ff;
+  background: #12384a;
+  box-shadow: 0 0 16px rgb(143 246 255 / 0.5);
+}
+.merchant-art {
+  width: 100%;
+  max-width: 6rem;
+}
+.merchant-accuse {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.35rem 0.1rem;
+  border-radius: 7px;
+  color: #fff;
+  background: #a32620;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.1rem;
+  cursor: pointer;
+}
+.merchant-accuse:hover {
+  background: #cf342c;
+}
+.merchant-verdict {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  text-align: center;
+  background: #4a1c1a;
+}
+.merchant-verdict[data-end='right'] {
+  background: #1c4a34;
+}
+/* 2問の証言を、見比べやすいように並べる */
+.merchant-talks {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+@media (width >= 40rem) {
+  .merchant-talks:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (width < 40rem) {
+  .merchant-table .merchant-art {
+    max-width: 3.25rem;
+  }
+  .merchant-table .merchant-name,
+  .merchant-table br:has(+ .merchant-name) {
+    display: none;
+  }
+  .merchant-table .merchant-talk dl > div {
+    margin-top: 0.1rem;
+    font-size: 0.875rem;
+  }
+  .game-tab {
+    padding: 0.25rem 0.2rem;
+  }
+}
+.merchant-talk {
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.07);
+}
+.merchant-talk dl > div {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.merchant-talk dt {
+  flex: none;
+  width: 1.5rem;
+  border-radius: 99px;
+  text-align: center;
+  color: #1a120c;
+  background: #e8c98c;
+  font-weight: 900;
+}
+.merchant-talk dd {
+  font-weight: 700;
+}
+.merchant-talk [data-silent] dd {
+  opacity: 0.65;
+  font-weight: 400;
+}
+.merchant-ask {
+  padding: 0.6rem 0.7rem;
+  border: 2px solid rgb(143 246 255 / 0.4);
+  border-radius: 10px;
+  text-align: left;
+  background: #1b3444;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.merchant-ask:hover {
+  border-color: #8ff6ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chicken-stage[data-quake],
+  .chicken-rank,
+  .chicken-fake b {
+    animation: none;
+  }
+}

@@ -78,15 +78,15 @@ describe('深海の宅配便', () => {
 describe('ハイスコア', () => {
   it('良くなったときだけ更新し、壊れた記録は0に戻す', () => {
     const first = improve(NO_SCORES, { delivery: 700, conquest: 90_000, stage: 20 })
-    expect(first).toEqual({ delivery: 700, conquest: 90_000, stage: 20 })
+    expect(first).toEqual({ ...NO_SCORES, delivery: 700, conquest: 90_000, stage: 20 })
     expect(improve(first, { delivery: 500, conquest: 95_000, stage: 3 })).toEqual(first)
-    expect(improve(first, { delivery: 900, conquest: 60_000 })).toEqual({ delivery: 900, conquest: 60_000, stage: 20 })
+    expect(improve(first, { delivery: 900, conquest: 60_000 })).toEqual({ ...NO_SCORES, delivery: 900, conquest: 60_000, stage: 20 })
     expect(parseScores(JSON.stringify(first))).toEqual(first)
     for (const broken of [null, '', '{', 'null', '3', '{"delivery":-4,"conquest":"x"}']) expect(parseScores(broken)).toEqual(NO_SCORES)
     expect(formatTime(65_390)).toBe('1:05.3')
   })
   it('やり直しのなかった頃の「押すなボタン」の記録は引き継がず、宅配便の記録は残す', () =>
-    expect(parseScores('{"delivery":800,"forbidden":37755,"reached":10}')).toEqual({ delivery: 800, conquest: 0, stage: 0 }))
+    expect(parseScores('{"delivery":800,"forbidden":37755,"reached":10}')).toEqual({ ...NO_SCORES, delivery: 800 }))
 })
 
 describe('絶対押すなボタン', () => {

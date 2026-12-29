@@ -12,9 +12,15 @@ export interface Scores {
   conquest: number
   /** 「絶対押すなボタン」でたどり着いた、いちばん先のステージ */
   stage: number
+  /** 「0.00秒のチキンレース」の、いちばん小さい誤差（1/100秒）。0がぴったりなので、まだなら null */
+  closest: number | null
+  /** 「0.00秒のチキンレース」の最高連勝 */
+  chickenStreak: number
+  /** 「嘘つき海賊商人」の最高連勝 */
+  sleuth: number
 }
 
-export const NO_SCORES: Scores = { delivery: 0, conquest: 0, stage: 0 }
+export const NO_SCORES: Scores = { delivery: 0, conquest: 0, stage: 0, closest: null, chickenStreak: 0, sleuth: 0 }
 
 const count = (value: unknown) => (Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : 0)
 
@@ -22,7 +28,14 @@ const count = (value: unknown) => (Number.isSafeInteger(value) && (value as numb
 export function parseScores(json: string | null): Scores {
   try {
     const data = JSON.parse(json ?? '') ?? {}
-    return { delivery: count(data.delivery), conquest: count(data.conquest), stage: Math.min(STAGES.length, count(data.stage)) }
+    return {
+      delivery: count(data.delivery),
+      conquest: count(data.conquest),
+      stage: Math.min(STAGES.length, count(data.stage)),
+      closest: data.closest === 0 ? 0 : count(data.closest) || null,
+      chickenStreak: count(data.chickenStreak),
+      sleuth: count(data.sleuth),
+    }
   } catch {
     return NO_SCORES
   }
@@ -33,6 +46,9 @@ export const improve = (old: Scores, now: Partial<Scores>): Scores => ({
   delivery: Math.max(old.delivery, now.delivery ?? 0),
   conquest: now.conquest ? (old.conquest ? Math.min(old.conquest, now.conquest) : now.conquest) : old.conquest,
   stage: Math.max(old.stage, now.stage ?? 0),
+  closest: old.closest === null ? (now.closest ?? null) : Math.min(old.closest, now.closest ?? old.closest),
+  chickenStreak: Math.max(old.chickenStreak, now.chickenStreak ?? 0),
+  sleuth: Math.max(old.sleuth, now.sleuth ?? 0),
 })
 
 /** 保存できない環境でも、ページを閉じるまでは覚えておく */
