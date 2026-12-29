@@ -218,7 +218,7 @@ describe('ダブルボス戦', () => {
 describe('制覇報酬', () => {
   const champion = { ...opened, clears: { [clearKey('pirate', 'purgatory')]: 1 } }
   it('家の暖炉の上に王冠が飾られ、タイトルにオーラが宿る', () => {
-    const house = (records: Records) => renderToStaticMarkup(createElement(HomeScreen, { records, setup: DEFAULT_SETUP, onSetup: none, onUnlock: none, onReset: none, onDepart: none }))
+    const house = (records: Records) => renderToStaticMarkup(createElement(HomeScreen, { records, setup: DEFAULT_SETUP, onSetup: none, onUnlock: none, onReset: none, onTitle: none, onGhostShip: none, onDepart: none }))
     expect(house(champion)).toContain('💀 煉獄制覇・神話の王冠')
     expect(house(champion)).toContain('mythic-crown')
     expect(house(opened)).not.toContain('mythic')

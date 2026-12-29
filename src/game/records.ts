@@ -134,6 +134,14 @@ const grantSecrets = (records: Records) => {
   return unlockSecret(records, ...[...roles, ...worlds].map(({ id }) => id))
 }
 
+/** 窓の幽霊船の id。条件を待たずに解放したことを、unlocked に残す */
+const GHOST_SHIP = 'ghost-ship'
+
+/** 家の窓に、幽霊船が来ているか。「幽霊船の召喚士」で、どれか1つの世界を制覇すると来る */
+export const hasGhostShip = ({ clears, unlocked }: Records) =>
+  unlocked.includes(GHOST_SHIP) || WORLD_LIST.some(({ id }) => clears[clearKey('summoner', id)] > 0)
+export const unlockGhostShip = (records: Records) => unlockSecret(records, GHOST_SHIP)
+
 /** 持っているカードとレリックを図鑑に記す。戦闘中に作られるカードは、手札に来たときに記す */
 function collect(records: Records, { run, battle }: GameState): Records {
   const cards = learn(records.cards, [...run.deck, ...(battle?.hand ?? [])].map(({ cardId }) => cardId))

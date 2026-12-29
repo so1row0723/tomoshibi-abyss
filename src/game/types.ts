@@ -909,6 +909,8 @@ export interface GameState {
 export type Action =
   // 拠点。帰れるのはタイトルと決着のあとだけで、出航できるのは家からだけ
   | { type: 'GO_HOME' }
+  /** 家から、タイトルに戻る */
+  | { type: 'GO_TITLE' }
   | ({ type: 'START_RUN'; seed: number } & Setup)
   // 海の守護神の祝福。uids は、カードを自分で選ぶ祝福のときだけ付ける
   | { type: 'CHOOSE_BLESSING'; id: string; uids?: number[] }

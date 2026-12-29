@@ -1,3 +1,4 @@
+import { GhostHint, GhostShip, Yacht } from './GhostShipArt'
 import { MythicCrownShape } from './MythicCrownArt'
 import { TrophyShape } from './TrophyArt'
 
@@ -48,11 +49,12 @@ function Glow({ id, cx, cy, r }: { id: string; cx: number; cy: number; r: number
   )
 }
 
-/** 窓の外の海。波の周期は40で、同じ幅だけ動かして繰り返す。trophy なら、窓辺に超ロング制覇トロフィーを飾る */
-export function WindowArt({ className, trophy = false }: ArtProps & { trophy?: boolean }) {
+/** 窓の外の海。波の周期は40で、同じ幅だけ動かして繰り返す。trophy なら、窓辺に超ロング制覇トロフィーを飾る。
+ * ghost なら、ヨットのかわりに、押せる幽霊船が浮かぶ */
+export function WindowArt({ className = '', trophy = false, ghost = false, onShip, onKnock }: ArtProps & { trophy?: boolean; ghost?: boolean; onShip?: () => void; onKnock?: () => void }) {
   const wave = `M-40 0q10-7 20 0${'t20 0'.repeat(17)}V90H-40z`
   return (
-    <svg viewBox="0 0 300 180" className={className} role="img" aria-label="窓の外に広がる青い海">
+    <svg viewBox="0 0 300 180" className={`window-view ${className}`} role={ghost ? 'group' : 'img'} aria-label="窓の外に広がる青い海">
       <defs>
         <clipPath id="window-view">
           <rect x="16" y="14" width="268" height="138" />
@@ -73,18 +75,16 @@ export function WindowArt({ className, trophy = false }: ArtProps & { trophy?: b
         <path d="M239 66h16l1 8h-18z" fill="#cf5340" />
         <path d="M240 48v-9h14v9zM238 39l9-8 9 8z" fill="#5a3a28" />
         <path d="M214 92q8-13 28-10 30-4 48 12v6h-76z" fill="#4f7a54" />
-        <g className="window-boat">
-          <path d="M88 60v32h-20zM92 66v26h16z" fill="#fff" />
-          <path d="M62 95h52l-9 11H71z" fill="#8a4b2b" />
-        </g>
+        {!ghost && <Yacht onKnock={onKnock} />}
         <g transform="translate(0 104)">
           <path className="window-wave window-wave-near" d={wave} fill="#1d6f9f" />
         </g>
-        <g transform="translate(0 126)">
+        {ghost && <GhostShip onOpen={onShip} />}
+        <g transform="translate(0 126)" pointerEvents="none">
           <path className="window-wave" d={wave} fill="#14557f" />
         </g>
       </g>
-      <path d="M16 14h268v138H16zM150 14v138M16 82h268" fill="none" stroke="#4a2a14" strokeWidth="9" />
+      <path pointerEvents="none" d="M16 14h268v138H16zM150 14v138M16 82h268" fill="none" stroke="#4a2a14" strokeWidth="9" />
       <path d="M12 10h276v146H12z" fill="none" stroke="#7a4a27" strokeWidth="6" />
       <path d="M4 156h292v14H4z" fill="#8f5b33" />
       <path d="M10 8c34 26 30 88 10 122L8 126zM290 8c-34 26-30 88-10 122l12-4z" fill="#d98b4a" opacity=".95" />
@@ -94,6 +94,7 @@ export function WindowArt({ className, trophy = false }: ArtProps & { trophy?: b
           <TrophyShape />
         </g>
       )}
+      {ghost && <GhostHint />}
     </svg>
   )
 }

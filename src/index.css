@@ -21,6 +21,7 @@
 @import './secret.css';
 @import './soul.css';
 @import './purgatory.css';
+@import './minigames.css';
 
 @theme {
   --color-abyss: #04131a;

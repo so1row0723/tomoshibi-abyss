@@ -31,7 +31,7 @@ function ResetRecords({ onReset }: { onReset: () => void }) {
   return (
     <div role="alertdialog" aria-label="進行のリセットの確認" className="mt-6 rounded-lg border-2 border-coral bg-black/50 px-4 py-4 text-center">
       <p className="font-bold">本当に、最初からやり直しますか？</p>
-      <p className="mt-1 text-sm text-[#e9cfa6]">戦績、制覇の王冠とバッジ、図鑑、解放した役職と世界が、すべて消えます。元には戻せません。</p>
+      <p className="mt-1 text-sm text-[#e9cfa6]">戦績、制覇の王冠とバッジ、図鑑、解放した役職と世界、ミニゲームのハイスコアが、すべて消えます。元には戻せません。</p>
       {/* 続けて押しても消えないよう、最初のボタンの真下には「やめる」を置く */}
       <div className="mt-4 flex flex-col items-center gap-3">
         <button type="button" autoFocus onClick={() => setStep('idle')} className="w-56 cursor-pointer rounded-md bg-lamp px-4 py-2 font-bold text-abyss">

@@ -28,18 +28,20 @@ import { themeOf } from './data/themes'
 import { ACT_LAYERS } from './data/voyage'
 import { layersOf, realmOf, WORLD_LIST, WORLDS } from './data/worlds'
 import { enemyDelay, fallStart, outcomeDelay } from './fx/impact'
+import { sfx } from './fx/sound'
 import { useSounds } from './fx/useSounds'
 import { initialState, reducer } from './game/engine'
 import { actHere, currentNode, mapAct } from './game/map'
 import { clearedRoles, clearKey, clearProgress } from './game/records'
 import { DEFAULT_SETUP } from './game/setup'
 import type { Phase } from './game/types'
+import { clearScores } from './minigames/scores'
 import { useRecords } from './useRecords'
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState)
   const { run, battle } = state
-  const { records, unlock, reset } = useRecords(state)
+  const { records, unlock, callGhostShip, reset } = useRecords(state)
   /** 乱入の演出を見せ終えた隠し役職 */
   const [greeted, setGreeted] = useState(records.unlocked)
   /** 家で選んでいる役職・性格・行き先。航海が終わっても覚えておく */
@@ -98,8 +100,13 @@ export default function App() {
   /** 記録をすべて消す。まだ解放していない役職を選んだままにならないよう、選択も戻す */
   const resetAll = () => {
     reset()
+    clearScores()
     setGreeted([])
     setSetup(DEFAULT_SETUP)
+  }
+  const summonShip = () => {
+    callGhostShip()
+    sfx.summon(0)
   }
   const startRun = () => {
     // 家にいる間に開いたゲートは、もう目にしている
@@ -122,7 +129,7 @@ export default function App() {
       case 'title':
         return <TitleScreen onEnter={goHome} jesterClears={records.jesterClearCount} mythic={clearedRoles(records, 'purgatory').length > 0} />
       case 'home':
-        return <HomeScreen records={records} setup={setup} onSetup={setSetup} onUnlock={unlock} onReset={resetAll} onDepart={startRun} />
+        return <HomeScreen records={records} setup={setup} onSetup={setSetup} onUnlock={unlock} onReset={resetAll} onTitle={() => dispatch({ type: 'GO_TITLE' })} onGhostShip={summonShip} onDepart={startRun} />
       case 'blessing':
         return <BlessingScreen run={run} blessing={state.blessing!} dispatch={dispatch} />
       case 'treasure':

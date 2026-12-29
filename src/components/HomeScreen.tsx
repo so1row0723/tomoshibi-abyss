@@ -1,8 +1,9 @@
 import { type ReactNode, useState } from 'react'
 import { WORLDS } from '../data/worlds'
-import { clearedRoles, type Records } from '../game/records'
+import { clearedRoles, hasGhostShip, type Records } from '../game/records'
 import type { Setup } from '../game/types'
 import { LanternArt } from './Art'
+import { GameRoom } from './GameRoom'
 import { GuideModal } from './GuideModal'
 import { BookshelfArt, DeskArt, FireplaceArt, GateArt, WindowArt } from './HomeArt'
 import { RecordsModal } from './RecordsModal'
@@ -36,11 +37,14 @@ interface Props {
   onSetup: (setup: Setup) => void
   onUnlock: (id: string) => void
   onReset: () => void
+  onTitle: () => void
+  /** 条件を待たずに、窓の幽霊船を呼ぶ */
+  onGhostShip: () => void
   onDepart: () => void
 }
 
-export function HomeScreen({ records, setup, onSetup, onUnlock, onReset, onDepart }: Props) {
-  const [open, setOpen] = useState<'guide' | 'records' | 'setup' | null>(null)
+export function HomeScreen({ records, setup, onSetup, onUnlock, onReset, onTitle, onGhostShip, onDepart }: Props) {
+  const [open, setOpen] = useState<'guide' | 'records' | 'setup' | 'games' | null>(null)
   const beaten = Object.keys(records.bossKills).filter((id) => records.bossKills[id] > 0)
   const crowned = clearedRoles(records, 'odyssey').length > 0
   const mythic = clearedRoles(records, 'purgatory').length > 0
@@ -54,7 +58,10 @@ export function HomeScreen({ records, setup, onSetup, onUnlock, onReset, onDepar
         <LanternArt className="h-16" />
       </div>
 
-      <header className="relative px-4 pt-6 text-center">
+      <button type="button" onClick={onTitle} className="house-exit">
+        ← タイトルへ
+      </button>
+      <header className="house-header relative px-4 pt-6 text-center">
         <h1 className="house-sign font-display text-2xl font-bold sm:text-3xl">海辺のわが家</h1>
         <p className="mt-3 text-sm text-[#fbe6c4]">おかえりなさい。薪がはぜる音と、遠い波の音がする。</p>
       </header>
@@ -62,7 +69,7 @@ export function HomeScreen({ records, setup, onSetup, onUnlock, onReset, onDepar
       <div className="relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-2 items-end gap-x-3 gap-y-5 px-3 pt-4 pb-14 lg:grid-cols-[1fr_1fr_1.5fr_1fr]">
         <div className="col-span-2 flex flex-col items-center gap-2 lg:order-3 lg:col-span-1">
           <div className="window-stand">
-            <WindowArt trophy={crowned} className="h-[min(27dvh,15rem)] max-w-full" />
+            <WindowArt trophy={crowned} ghost={hasGhostShip(records)} onShip={() => setOpen('games')} onKnock={onGhostShip} className="h-[min(27dvh,15rem)] max-w-full" />
             {crowned && <p className="trophy-plate">🌌 超ロング制覇トロフィー</p>}
           </div>
           <Furniture name="航海図の机" action="出航する" main onClick={() => setOpen('setup')} className="w-full max-w-md">
@@ -96,6 +103,7 @@ export function HomeScreen({ records, setup, onSetup, onUnlock, onReset, onDepar
 
       {open === 'setup' && <SetupModal records={records} setup={setup} onChange={onSetup} onUnlock={onUnlock} onDepart={onDepart} onClose={close} />}
       {open === 'guide' && <GuideModal onClose={close} />}
+      {open === 'games' && <GameRoom onClose={close} />}
       {open === 'records' && <RecordsModal records={records} onReset={onReset} onClose={close} />}
     </main>
   )

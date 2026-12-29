@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { advanceRecords, EMPTY_RECORDS, parseRecords, type Records, unlockSecret } from './game/records'
+import { advanceRecords, EMPTY_RECORDS, parseRecords, type Records, unlockGhostShip, unlockSecret } from './game/records'
 import type { GameState } from './game/types'
 
 const STORAGE_KEY = 'tomoshibi-records'
@@ -28,7 +28,7 @@ function save(records: Records) {
 }
 
 /** ゲームの進行を見て戦績を更新し、localStorage に保存する。unlock は、条件を待たずに隠し役職や隠された世界を解放する。reset は、すべての記録を消す */
-export function useRecords(state: GameState): { records: Records; unlock: (id: string) => void; reset: () => void } {
+export function useRecords(state: GameState): { records: Records; unlock: (id: string) => void; callGhostShip: () => void; reset: () => void } {
   const [records, setRecords] = useState(loadRecords)
   const previous = useRef(state)
   useEffect(() => {
@@ -41,14 +41,12 @@ export function useRecords(state: GameState): { records: Records; unlock: (id: s
     if (next !== saved) save(next)
     if (next !== saved || state.phase === 'home') setRecords(next)
   }, [state])
-  const unlock = (id: string) => {
-    const next = unlockSecret(loadRecords(), id)
+  const change = (next: Records) => {
     save(next)
     setRecords(next)
   }
-  const reset = () => {
-    save(EMPTY_RECORDS)
-    setRecords(EMPTY_RECORDS)
-  }
-  return { records, unlock, reset }
+  const unlock = (id: string) => change(unlockSecret(loadRecords(), id))
+  const callGhostShip = () => change(unlockGhostShip(loadRecords()))
+  const reset = () => change(EMPTY_RECORDS)
+  return { records, unlock, callGhostShip, reset }
 }

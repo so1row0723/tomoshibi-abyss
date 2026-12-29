@@ -110,6 +110,8 @@ export function reducer(current: GameState, action: Action): GameState {
     return canGoHome ? { ...structuredClone(initialState), phase: 'home' } : current
   }
 
+  if (action.type === 'GO_TITLE') return current.phase === 'home' ? initialState : current
+
   if (action.type === 'START_RUN') {
     if (current.phase !== 'home') return current
     const state = structuredClone(initialState)
