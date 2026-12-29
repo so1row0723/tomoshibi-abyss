@@ -1,116 +1,142 @@
 import { useEffect, useRef, useState } from 'react'
 import { sfx } from '../fx/sound'
 import { formatTime, type Scores } from '../minigames/scores'
-import { PENALTY, STAGES } from '../minigames/stages'
-import { STAGE_VIEWS, UPSIDE_DOWN } from './ForbiddenStages'
+import { STAGES } from '../minigames/stages'
+import { AngryFace, UiTrophy } from './AngryFace'
+import { STAGE_VIEWS } from './ForbiddenStages'
 
-/** 怒ったUIの顔。anger は0〜1で、赤くなって眉がつり上がる */
-function AngryFace({ anger, crying }: { anger: number; crying: boolean }) {
-  const brow = crying ? -5 : anger * 8
-  return (
-    <svg viewBox="0 0 60 60" className="nope-face" aria-hidden>
-      <rect x="4" y="6" width="52" height="46" rx="9" fill={crying ? '#7fb4e8' : `color-mix(in srgb, #ff4a3a ${anger * 100}%, #cfd8e6)`} stroke="#141a26" strokeWidth="3" />
-      <circle cx="21" cy="29" r="4.500" fill="#141a26" />
-      <circle cx="39" cy="29" r="4.500" fill="#141a26" />
-      <path d={`M12 ${21 - brow / 2}L27 ${21 + brow / 2}M48 ${21 - brow / 2}L33 ${21 + brow / 2}`} stroke="#141a26" strokeWidth="3.500" strokeLinecap="round" />
-      <path d={crying || anger > 0.3 ? 'M20 44q10-9 20 0' : 'M21 42h18'} fill="none" stroke="#141a26" strokeWidth="3.500" strokeLinecap="round" />
-      {crying && <path d="M19 35v12M41 35v12" stroke="#e8f6ff" strokeWidth="4" strokeLinecap="round" />}
-    </svg>
-  )
-}
+/** 引っかかってから、ステージ1が始まるまで（ミリ秒） */
+const JEER_MS = 1900
 
 export function ForbiddenGame({ best, onRecord }: { best: number; onRecord: (now: Partial<Scores>) => void }) {
   const [stage, setStage] = useState(0)
-  const [phase, setPhase] = useState<'ready' | 'playing' | 'over'>('ready')
-  const [penalty, setPenalty] = useState(0)
-  const [scolded, setScolded] = useState(0)
+  const [phase, setPhase] = useState<'ready' | 'playing' | 'failed' | 'over'>('ready')
+  const [tries, setTries] = useState(1)
+  const [why, setWhy] = useState('')
+  const [flipped, setFlipped] = useState(false)
   const [result, setResult] = useState({ ms: 0, record: false })
   const [now, setNow] = useState(0)
   const startedAt = useRef(0)
-
-  useEffect(() => {
-    if (phase !== 'playing') return
-    const timer = setInterval(() => setNow(performance.now() - startedAt.current), 100)
-    return () => clearInterval(timer)
-  }, [phase])
 
   const start = () => {
     startedAt.current = performance.now()
     setNow(0)
     setStage(0)
-    setPenalty(0)
-    setScolded(0)
     setPhase('playing')
   }
-  const pass = () => {
-    const cleared = stage + 1
-    setScolded(0)
-    if (cleared < STAGES.length) {
-      sfx.trick(0)
-      onRecord({ reached: cleared })
-      return setStage(cleared)
+  useEffect(() => {
+    if (phase === 'playing') {
+      const timer = setInterval(() => setNow(performance.now() - startedAt.current), 100)
+      return () => clearInterval(timer)
     }
-    const ms = Math.max(1, Math.round(performance.now() - startedAt.current + penalty))
+    if (phase === 'failed') {
+      const timer = setTimeout(start, JEER_MS)
+      return () => clearTimeout(timer)
+    }
+  }, [phase])
+
+  const pass = () => {
+    if (stage + 1 < STAGES.length) {
+      sfx.trick(0)
+      // 記録するのは、たどり着いたステージの番号
+      onRecord({ stage: stage + 2 })
+      return setStage(stage + 1)
+    }
+    const ms = Math.max(1, Math.round(performance.now() - startedAt.current))
     sfx.fanfare(true)
     setResult({ ms, record: !best || ms < best })
-    onRecord({ reached: cleared, forbidden: ms })
+    onRecord({ stage: STAGES.length, conquest: ms })
     setPhase('over')
   }
-  const miss = (timed = false) => {
-    sfx.honk()
-    if (timed) setPenalty((sum) => sum + PENALTY)
-    setScolded((count) => count + 1)
+  const fail = (reason: string) => {
+    sfx.buzzer()
+    setWhy(reason)
+    setTries((count) => count + 1)
+    setPhase('failed')
   }
 
-  if (phase !== 'playing') {
+  if (phase === 'ready' || phase === 'over') {
     return (
       <div className="dive-lobby" role={phase === 'over' ? 'status' : undefined}>
-        <div className="mx-auto w-20">
-          <AngryFace anger={0.5} crying={phase === 'over'} />
-        </div>
         {phase === 'over' ? (
           <>
-            <h3 className="mt-2 font-display text-2xl font-bold text-lamp">全10ステージ突破！</h3>
-            <p className="mt-1 text-sm">「うわーん！ 絶対押すなって言ったのに！ ……でも、最後まで遊んでくれてありがとう」</p>
+            <UiTrophy />
+            <h3 className="mt-2 font-display text-2xl font-bold text-lamp">全{STAGES.length}ステージ 完全制覇！</h3>
+            <p className="mt-1 text-sm">「うわーん！ 絶対押すなって言ったのに！ ……もう、あなたの勝ちです。これ、あげます」</p>
             <p className="mt-3 text-4xl font-black text-lamp tabular-nums">{formatTime(result.ms)}</p>
             {result.record && <p className="font-bold text-[#8ff6ff]">🎉 最速記録！</p>}
-            <p className="mt-1 text-xs">おしおきの{penalty / 1000}秒を含む</p>
+            <p className="mt-1 text-xs">{tries}回目の挑戦で突破</p>
           </>
         ) : (
           <>
+            {best > 0 ? (
+              <UiTrophy />
+            ) : (
+              <div className="mx-auto w-20">
+                <AngryFace anger={0.5} />
+              </div>
+            )}
             <h3 className="mt-2 font-display text-xl font-bold">このボタンを、絶対に押さないでください</h3>
             <p className="mt-2 text-sm leading-6">
               赤い「押すな」を押すたびに、怒ったUIが邪魔をしてきます。
               <br />
-              全10ステージ。最後まで押せた時間を競います。押し間違えると+{PENALTY / 1000}秒。
+              全{STAGES.length}ステージ。<b className="text-lamp">1回でも引っかかると、ステージ1からやり直し！</b>
+              <br />
+              音が手がかりになるステージもあります。
             </p>
           </>
         )}
-        <button type="button" onClick={start} className="ghost-start mt-4">
+        <button
+          type="button"
+          onClick={() => {
+            setTries(1)
+            start()
+          }}
+          className="ghost-start mt-4"
+        >
           {phase === 'over' ? 'もう一度押しに行く' : '押しに行く'}
         </button>
       </div>
     )
   }
 
-  const View = STAGE_VIEWS[stage]
-  const { name, taunt, scold } = STAGES[stage]
-  return (
-    <div className="nope-screen" data-flip={stage === UPSIDE_DOWN || undefined}>
-      <div className="flex items-center gap-3">
-        <AngryFace anger={stage / (STAGES.length - 1)} crying={false} />
-        <p key={`${stage}-${scolded}`} role="status" className="nope-taunt">
-          {scolded > 0 && scold ? scold : taunt}
+  if (phase === 'failed') {
+    return (
+      <div role="alert" className="nope-screen nope-jeer">
+        <div className="nope-jeer-face">
+          <AngryFace mood="laughing" />
+        </div>
+        <p className="nope-jeer-boo">ブブーッ！</p>
+        <p className="text-xl font-black sm:text-2xl">引っかかったな！</p>
+        <p className="mt-3 text-sm font-bold sm:text-base">{why}</p>
+        <p className="mt-4 font-black tabular-nums">
+          ステージ {stage + 1} → <span className="text-2xl text-lamp">ステージ 1</span>
         </p>
       </div>
-      <p className="mt-2 flex justify-between text-xs font-bold tabular-nums">
+    )
+  }
+
+  const { id, name, taunt } = STAGES[stage]
+  const View = STAGE_VIEWS[id]
+  return (
+    <div className="nope-screen" data-flip={flipped || undefined}>
+      <div className="flex items-center gap-3">
+        <AngryFace anger={stage / (STAGES.length - 1)} />
+        <p key={id} role="status" className="nope-taunt">
+          {taunt}
+        </p>
+      </div>
+      <p className="mt-2 flex justify-between gap-2 text-xs font-bold tabular-nums">
         <span>
           ステージ {stage + 1} / {STAGES.length}「{name}」
         </span>
-        <span>{formatTime(now + penalty)}</span>
+        <span className="whitespace-nowrap">
+          {tries}回目 {formatTime(now)}
+        </span>
       </p>
-      <div key={stage} className="nope-arena">
-        <View onPass={pass} onMiss={miss} />
+      {/* 続けて押した勢いで次の罠にかからないよう、出てすぐは触れない（nope-fresh） */}
+      <div key={id} className="nope-arena nope-fresh">
+        <View onPass={pass} onFail={fail} onFlip={setFlipped} />
       </div>
     </div>
   )

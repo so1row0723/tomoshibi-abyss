@@ -351,6 +351,17 @@ const sounds = {
     horn(587, 330, 26, { at: 0.16, length: 0.5, gain: 0.3 })
     horn(350, 290, 0, { at: 0.74, length: 0.07, gain: 0.16 })
   },
+  /** 不正解のブザー。「ブブーッ」 */
+  buzzer() {
+    for (const [at, length] of [[0, 0.14], [0.2, 0.62]]) {
+      tone('square', 155, 148, { at, length, gain: 0.3 })
+      tone('sawtooth', 110, 104, { at, length, gain: 0.3 })
+    }
+  },
+  /** 探知機の電子音。near は0〜1で、近いほど高い */
+  beep(near: number) {
+    tone('square', 700 + near * 900, 700 + near * 900, { length: 0.06, gain: 0.14 })
+  },
   /** 隠し役職の乱入。雷が3度落ち、うなりが高まって、ヒーローの登場音になる。時刻は secret.css に合わせる */
   intrude() {
     for (const [at, gain] of [[0, 0.7], [0.3, 0.5], [0.72, 0.8]]) {

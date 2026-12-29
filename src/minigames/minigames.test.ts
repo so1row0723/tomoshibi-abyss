@@ -1,6 +1,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { ForbiddenGame } from '../components/ForbiddenGame'
+import { STAGE_VIEWS } from '../components/ForbiddenStages'
 import { HomeScreen } from '../components/HomeScreen'
 import { WORLD_LIST } from '../data/worlds'
 import { initialState, reducer } from '../game/engine'
@@ -8,7 +10,7 @@ import { clearKey, EMPTY_RECORDS, hasGhostShip, parseRecords, type Records, unlo
 import { DEFAULT_SETUP } from '../game/setup'
 import { advance, type Cargo, COURSE, deliveryScore, type Dive, startDive } from './delivery'
 import { formatTime, improve, NO_SCORES, parseScores } from './scores'
-import { STAGES } from './stages'
+import { STAGES, type StageId } from './stages'
 
 /** 先読み用の写し。少し先までに届かない障害物と、無事に関わらない真珠は省く */
 const copy = (dive: Dive): Dive => ({ ...dive, pearls: [], obstacles: dive.obstacles.filter(({ x }) => Math.abs(x - dive.x) < 600) })
@@ -75,15 +77,42 @@ describe('深海の宅配便', () => {
 
 describe('ハイスコア', () => {
   it('良くなったときだけ更新し、壊れた記録は0に戻す', () => {
-    const first = improve(NO_SCORES, { delivery: 700, forbidden: 90_000, reached: 10 })
-    expect(first).toEqual({ delivery: 700, forbidden: 90_000, reached: 10 })
-    expect(improve(first, { delivery: 500, forbidden: 95_000, reached: 3 })).toEqual(first)
-    expect(improve(first, { delivery: 900, forbidden: 60_000 })).toEqual({ delivery: 900, forbidden: 60_000, reached: 10 })
+    const first = improve(NO_SCORES, { delivery: 700, conquest: 90_000, stage: 20 })
+    expect(first).toEqual({ delivery: 700, conquest: 90_000, stage: 20 })
+    expect(improve(first, { delivery: 500, conquest: 95_000, stage: 3 })).toEqual(first)
+    expect(improve(first, { delivery: 900, conquest: 60_000 })).toEqual({ delivery: 900, conquest: 60_000, stage: 20 })
     expect(parseScores(JSON.stringify(first))).toEqual(first)
-    for (const broken of [null, '', '{', 'null', '3', '{"delivery":-4,"forbidden":"x"}']) expect(parseScores(broken)).toEqual(NO_SCORES)
+    for (const broken of [null, '', '{', 'null', '3', '{"delivery":-4,"conquest":"x"}']) expect(parseScores(broken)).toEqual(NO_SCORES)
     expect(formatTime(65_390)).toBe('1:05.3')
   })
-  it('押すなボタンは全10ステージ', () => expect(STAGES).toHaveLength(10))
+  it('やり直しのなかった頃の「押すなボタン」の記録は引き継がず、宅配便の記録は残す', () =>
+    expect(parseScores('{"delivery":800,"forbidden":37755,"reached":10}')).toEqual({ delivery: 800, conquest: 0, stage: 0 }))
+})
+
+describe('絶対押すなボタン', () => {
+  const noop = () => {}
+  const html = (id: StageId) => renderToStaticMarkup(createElement(STAGE_VIEWS[id], { onPass: noop, onFail: noop, onFlip: noop }))
+  it('全20ステージ。同じステージは2度出ず、最後は最終決戦', () => {
+    expect(STAGES).toHaveLength(20)
+    expect(new Set(STAGES.map(({ id }) => id)).size).toBe(20)
+    expect(STAGES.at(-1)!.id).toBe('finale')
+  })
+  it('どのステージも、始まった時に押せるものがある', () => {
+    for (const { id } of STAGES) expect([id, html(id).includes('<button')]).toEqual([id, true])
+  })
+  it('言葉の罠には「押すな」と「押せ」が1つずつ、偽ボタンの中に本物は1つだけ', () => {
+    for (let i = 0; i < 20; i++) {
+      expect(html('words').match(/>押すな</g)).toHaveLength(1)
+      expect(html('words').match(/>押せ</g)).toHaveLength(1)
+      expect(html('impostors').match(/>押すな</g)).toHaveLength(1)
+      expect(html('cursors').match(/>押すな</g)).toHaveLength(1)
+    }
+  })
+  it('トロフィーは、完全制覇した人の受付にだけ飾られる', () => {
+    const lobby = (best: number) => renderToStaticMarkup(createElement(ForbiddenGame, { best, onRecord: noop }))
+    expect(lobby(0)).not.toContain('UI完全制覇トロフィー')
+    expect(lobby(90_000)).toContain('UI完全制覇トロフィー')
+  })
 })
 
 describe('窓の幽霊船', () => {

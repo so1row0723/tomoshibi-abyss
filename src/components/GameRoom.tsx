@@ -9,7 +9,7 @@ const GAMES = [
   {
     id: 'forbidden',
     name: '🚨 絶対押すなボタン',
-    best: ({ forbidden, reached }: Scores) => (forbidden ? `最速 ${formatTime(forbidden)}` : reached ? `最高 ステージ${reached}突破` : 'まだ押していない'),
+    best: ({ conquest, stage }: Scores) => (conquest ? `🏆 完全制覇 ${formatTime(conquest)}` : stage ? `最高到達 ステージ${stage}` : 'まだ押していない'),
   },
 ] as const
 
@@ -31,7 +31,7 @@ export function GameRoom({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="mt-3">
-          {game === 'delivery' ? <DeliveryGame best={scores.delivery} onRecord={record} /> : <ForbiddenGame best={scores.forbidden} onRecord={record} />}
+          {game === 'delivery' ? <DeliveryGame best={scores.delivery} onRecord={record} /> : <ForbiddenGame best={scores.conquest} onRecord={record} />}
         </div>
       </div>
     </Modal>

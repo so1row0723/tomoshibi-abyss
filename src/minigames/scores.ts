@@ -1,17 +1,20 @@
 /** 幽霊船の遊戯室のハイスコア。冒険の記録とは別に、このブラウザに保存する。 */
 
+import { STAGES } from './stages'
+
 const STORAGE_KEY = 'tomoshibi-minigames'
 
 export interface Scores {
   /** 「深海の宅配便」の最高点。まだ届けていなければ0 */
   delivery: number
-  /** 「絶対押すなボタン」を最後まで押した、いちばん短い時間（ミリ秒）。まだなら0 */
-  forbidden: number
-  /** 「絶対押すなボタン」で突破したステージの数 */
-  reached: number
+  /** 「絶対押すなボタン」を1度も引っかからずに突破した、いちばん短い時間（ミリ秒）。まだなら0。
+   * 0でなければ「UI完全制覇トロフィー」を持っている */
+  conquest: number
+  /** 「絶対押すなボタン」でたどり着いた、いちばん先のステージ */
+  stage: number
 }
 
-export const NO_SCORES: Scores = { delivery: 0, forbidden: 0, reached: 0 }
+export const NO_SCORES: Scores = { delivery: 0, conquest: 0, stage: 0 }
 
 const count = (value: unknown) => (Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : 0)
 
@@ -19,7 +22,7 @@ const count = (value: unknown) => (Number.isSafeInteger(value) && (value as numb
 export function parseScores(json: string | null): Scores {
   try {
     const data = JSON.parse(json ?? '') ?? {}
-    return { delivery: count(data.delivery), forbidden: count(data.forbidden), reached: Math.min(10, count(data.reached)) }
+    return { delivery: count(data.delivery), conquest: count(data.conquest), stage: Math.min(STAGES.length, count(data.stage)) }
   } catch {
     return NO_SCORES
   }
@@ -28,8 +31,8 @@ export function parseScores(json: string | null): Scores {
 /** 良くなった項目だけを書き換える。時間は短いほど良い */
 export const improve = (old: Scores, now: Partial<Scores>): Scores => ({
   delivery: Math.max(old.delivery, now.delivery ?? 0),
-  forbidden: now.forbidden ? (old.forbidden ? Math.min(old.forbidden, now.forbidden) : now.forbidden) : old.forbidden,
-  reached: Math.max(old.reached, now.reached ?? 0),
+  conquest: now.conquest ? (old.conquest ? Math.min(old.conquest, now.conquest) : now.conquest) : old.conquest,
+  stage: Math.max(old.stage, now.stage ?? 0),
 })
 
 /** 保存できない環境でも、ページを閉じるまでは覚えておく */

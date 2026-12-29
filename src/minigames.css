@@ -206,6 +206,194 @@
 .nope-swift {
   transition: left 0.18s ease-out, top 0.18s ease-out, width 0.15s, height 0.15s;
 }
+.nope-painted {
+  border-color: rgb(0 0 0 / 0.4);
+  background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / 0.55), transparent 45%), var(--paint);
+  box-shadow: 0 0.55rem 0 color-mix(in srgb, var(--paint) 45%, black), 0 0.8rem 1.2rem rgb(0 0 0 / 0.6);
+}
+/* 出てすぐは触れない。続けて押した勢いで、次の罠にかからないようにする */
+.nope-fresh {
+  animation: nope-fresh 0.4s ease-out;
+}
+@keyframes nope-fresh {
+  from {
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  to {
+    pointer-events: none;
+  }
+}
+/* 枠の上に出る指示と、下に出る小さな説明 */
+.nope-sign {
+  position: absolute;
+  z-index: 1;
+  inset: 0.6rem 0.5rem auto;
+  text-align: center;
+  font-weight: 900;
+  color: #ffe27a;
+  text-shadow: 0 2px 4px black;
+  pointer-events: none;
+}
+.nope-foot {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0.5rem 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+.nope-part {
+  position: absolute;
+  inset: 0;
+}
+.nope-shiver {
+  animation: nope-tremble 0.09s linear infinite alternate;
+}
+/* ボタンのまわりに飛び出すトゲ */
+.nope-spikes {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14.5rem;
+  translate: -50% -50%;
+  scale: 0.5;
+  transition: scale 0.08s ease-out;
+  pointer-events: none;
+}
+.nope-spikes[data-out] {
+  scale: 1;
+}
+/* 透明ボタンの面では、カーソルの形でも見つけられないようにする */
+.nope-sonar,
+.nope-sonar * {
+  cursor: crosshair;
+}
+.nope-invisible {
+  opacity: 0;
+}
+.nope-blip {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 99px;
+  color: #10202c;
+  background: #8ff6ff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  opacity: 0;
+  pointer-events: none;
+  animation: nope-blip 0.15s linear;
+}
+@keyframes nope-blip {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+.nope-watcher {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  translate: -50% -50%;
+}
+.nope-watcher .nope-face {
+  width: 6.5rem;
+}
+.nope-watcher[data-looking] {
+  scale: 1.25;
+  filter: drop-shadow(0 0 14px #ff4a3a);
+}
+/* 本物のカーソルは隠し、そっくりの絵を偽物と同じ見た目で動かす */
+.nope-swarm,
+.nope-swarm * {
+  cursor: none;
+}
+.nope-cursor {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0.9rem;
+  pointer-events: none;
+  will-change: transform;
+}
+.nope-shuffle {
+  transition: left 0.24s linear, top 0.24s linear;
+}
+.nope-real {
+  outline: 0.3rem solid #ffe27a;
+  box-shadow: 0 0 1.5rem 0.6rem #ffe27a;
+}
+/* 引っかかったとき */
+.nope-jeer {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 24rem;
+  text-align: center;
+  color: #fff;
+  background: repeating-linear-gradient(135deg, #7c0f12 0 24px, #5d090b 24px 48px);
+  animation: nope-jeer 0.45s linear;
+}
+@keyframes nope-jeer {
+  from {
+    filter: brightness(3);
+  }
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+.nope-jeer-face {
+  animation: nope-laugh 0.22s ease-in-out infinite alternate;
+}
+.nope-jeer-face .nope-face {
+  width: 7rem;
+}
+@keyframes nope-laugh {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(7deg);
+  }
+}
+.nope-jeer-boo {
+  color: #ffe27a;
+  font-size: 2.75rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-shadow: 0 4px 0 #3a0406;
+}
+.ui-trophy {
+  width: 8.5rem;
+  filter: drop-shadow(0 0 12px rgb(255 210 90 / 0.6));
+}
+.ui-trophy svg {
+  overflow: visible;
+}
+.ui-trophy figcaption {
+  margin-top: 0.3rem;
+  color: var(--color-lamp);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ui-trophy-rays {
+  transform-origin: 60px 50px;
+  animation: ui-trophy-rays 18s linear infinite;
+}
+@keyframes ui-trophy-rays {
+  to {
+    rotate: 360deg;
+  }
+}
 .nope-small {
   font-size: calc(var(--size) * 0.23);
   border-width: 0.2rem;
@@ -298,7 +486,7 @@
   color: #1a1420;
   background: #f2f4f8;
   box-shadow: 0 12px 30px black;
-  animation: nope-taunt 0.2s ease-out;
+  animation: nope-taunt 0.2s ease-out, nope-fresh 0.4s ease-out;
 }
 .nope-dialog-bar {
   padding: 0.3rem 0.7rem;
@@ -385,7 +573,10 @@
   .ghost-hull,
   .ghost-keeper,
   .ghost-fire,
-  .nope-taunt {
+  .nope-taunt,
+  .nope-jeer,
+  .nope-jeer-face,
+  .ui-trophy-rays {
     animation: none;
   }
 }
