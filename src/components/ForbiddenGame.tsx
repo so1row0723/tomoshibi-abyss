@@ -8,7 +8,14 @@ import { STAGE_VIEWS } from './ForbiddenStages'
 /** 引っかかってから、ステージ1が始まるまで（ミリ秒） */
 const JEER_MS = 1900
 
-export function ForbiddenGame({ best, onRecord }: { best: number; onRecord: (now: Partial<Scores>) => void }) {
+/** 挑戦を始めるたびに、右上の「閉じる」が罠の「おせ！！！」にすり替わる確率 */
+const BAIT_RATE = 0.25
+export interface CloseTrap {
+  bait: boolean
+  onBait: () => void
+}
+
+export function ForbiddenGame({ best, onRecord, onCloseTrap }: { best: number; onRecord: (now: Partial<Scores>) => void; onCloseTrap: (trap: CloseTrap | null) => void }) {
   const [stage, setStage] = useState(0)
   const [phase, setPhase] = useState<'ready' | 'playing' | 'failed' | 'over'>('ready')
   const [tries, setTries] = useState(1)
@@ -16,12 +23,14 @@ export function ForbiddenGame({ best, onRecord }: { best: number; onRecord: (now
   const [flipped, setFlipped] = useState(false)
   const [result, setResult] = useState({ ms: 0, record: false })
   const [now, setNow] = useState(0)
+  const [bait, setBait] = useState(false)
   const startedAt = useRef(0)
 
   const start = () => {
     startedAt.current = performance.now()
     setNow(0)
     setStage(0)
+    setBait(Math.random() < BAIT_RATE)
     setPhase('playing')
   }
   useEffect(() => {
@@ -49,11 +58,21 @@ export function ForbiddenGame({ best, onRecord }: { best: number; onRecord: (now
     setPhase('over')
   }
   const fail = (reason: string) => {
+    if (phase !== 'playing') return
     sfx.buzzer()
     setWhy(reason)
     setTries((count) => count + 1)
     setPhase('failed')
   }
+
+  const latestFail = useRef(fail)
+  latestFail.current = fail
+  const trapped = phase === 'playing' || phase === 'failed'
+  useEffect(() => {
+    if (!trapped) return
+    onCloseTrap({ bait, onBait: () => latestFail.current('閉じるつもりで「おせ！！！」を押すとは！ 閉じさせませんよ！') })
+    return () => onCloseTrap(null)
+  }, [trapped, bait])
 
   if (phase === 'ready' || phase === 'over') {
     return (
@@ -83,6 +102,8 @@ export function ForbiddenGame({ best, onRecord }: { best: number; onRecord: (now
               全{STAGES.length}ステージ。<b className="text-lamp">1回でも引っかかると、ステージ1からやり直し！</b>
               <br />
               音が手がかりになるステージもあります。
+              <br />
+              途中でやめるときは、Escキーか、窓の外側を。右上のボタンは信用できません。
             </p>
           </>
         )}

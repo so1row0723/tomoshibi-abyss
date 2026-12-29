@@ -1,6 +1,8 @@
 import { type ComponentType, type CSSProperties, useEffect, useState } from 'react'
 import { sfx } from '../fx/sound'
+import { QUIZ_ROUNDS, QUIZZES } from '../minigames/quiz'
 import type { StageId } from '../minigames/stages'
+import { Barrage } from './ForbiddenBarrage'
 import { place, RedButton, shuffled, type Spot, type StageProps, SystemDialog, useHold } from './ForbiddenParts'
 import { Blackout, ColorTrap, CountdownScam, CursorSwarm, Daruma, FinalInterrupt, HoldFeint, Interrupt, MashStop, ShellGame, Sonar, WordTrap } from './ForbiddenTraps'
 
@@ -160,6 +162,47 @@ function Confirmations({ onPass, onFail }: StageProps) {
   )
 }
 
+/** このゲームのクイズに続けて正解すると、錠前が外れる */
+function QuizLock({ onPass, onFail }: StageProps) {
+  const [quizzes] = useState(() =>
+    shuffled(QUIZZES)
+      .slice(0, QUIZ_ROUNDS)
+      .map((quiz) => ({ ...quiz, choices: shuffled([quiz.answer, ...quiz.wrong]) })),
+  )
+  const [step, setStep] = useState(0)
+  const quiz = quizzes[step]
+  if (!quiz) return <RedButton size={9} onClick={onPass} />
+  return (
+    <>
+      <RedButton at={{ x: 50, y: 15 }} size={4.5} disabled className="nope-chained">
+        🔒
+      </RedButton>
+      <div key={step} role="group" aria-label={`第${step + 1}問`} className="nope-quiz nope-fresh">
+        <p className="text-xs">{quizzes.map((_, i) => (i < step ? '🔓' : '🔒')).join(' ')}</p>
+        <p className="nope-quiz-text">
+          第{step + 1}問　{quiz.text}
+        </p>
+        <div className="grid w-full grid-cols-2 gap-2">
+          {quiz.choices.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              onClick={() => {
+                if (choice !== quiz.answer) return onFail(`不正解！ 正解は「${quiz.answer}」でした！`)
+                sfx.guard(0)
+                setStep(step + 1)
+              }}
+              className="nope-answer nope-choice"
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
 const STAMINA = 20
 /** 連打で体力を削る。3回押すたびに跳び、休むと回復する */
 function Stamina({ onPass }: StageProps) {
@@ -233,4 +276,6 @@ export const STAGE_VIEWS: Record<StageId, ComponentType<StageProps>> = {
   cursors: CursorSwarm,
   stamina: Stamina,
   finale: Finale,
+  quiz: QuizLock,
+  barrage: Barrage,
 }

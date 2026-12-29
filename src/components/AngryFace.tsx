@@ -26,7 +26,7 @@ export function AngryFace({ anger = 1, mood = 'angry' }: { anger?: number; mood?
   )
 }
 
-/** 全20ステージを突破した人だけがもらえる「UI完全制覇トロフィー」 */
+/** 全ステージを突破した人だけがもらえる「UI完全制覇トロフィー」 */
 export function UiTrophy() {
   return (
     <figure className="ui-trophy">

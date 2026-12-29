@@ -3,6 +3,7 @@
 export type StageId =
   | 'notice' | 'runaway' | 'words' | 'impostors' | 'mash' | 'flip' | 'countdown' | 'interrupt' | 'lock' | 'colors'
   | 'feint' | 'shutter' | 'blackout' | 'hold' | 'sonar' | 'dialogs' | 'daruma' | 'cursors' | 'stamina' | 'finale'
+  | 'quiz' | 'barrage'
 
 export interface StageDef {
   id: StageId
@@ -25,11 +26,13 @@ export const STAGES: StageDef[] = [
   { id: 'feint', name: '長押しフェイント', taunt: '長押ししろ！ ただし、離せと言われたらすぐ離せ！' },
   { id: 'shutter', name: '鉄のシャッター', taunt: 'シャッター完備です！ 閉まっているときに触ったら、アウト！' },
   { id: 'blackout', name: '停電', taunt: '明かりを消しました。暗闇には「押せ」も潜んでいますよ。' },
+  { id: 'quiz', name: '5問連続クイズ', taunt: '厳重にロックしました！ このゲームのクイズに5問連続で正解しないと、開きません！' },
   { id: 'hold', name: '最後まで離すな', taunt: '今度は最後まで離すな！ ボタンが何を言っても、です！' },
   { id: 'sonar', name: '透明ボタン探知', taunt: 'ボタンを透明にしました！ 近いほど速い「ピッ」が頼りです。何もない所を押したらアウト！' },
   { id: 'dialogs', name: '確認ダイアログ地獄', taunt: '念のため、念のため、念のため確認します。1つでも間違えたら最初から！' },
   { id: 'daruma', name: 'だるまさんがころんだ', taunt: '後ろを向いている間だけ、押せるかもしれませんね。見ているときは、許しません！' },
   { id: 'cursors', name: '偽カーソル大量発生', taunt: 'あなたのカーソルは、どれでしょう？ 「押せ」を押したら最初からです！' },
+  { id: 'barrage', name: '弾幕サバイバル', taunt: 'バリア展開！ 8秒間、カーソルに1発でも当たったら終わりです！！' },
   { id: 'stamina', name: '体力ゲージ', taunt: 'もう怒りました！！ 体力20！ 休むと回復しますからね！！' },
   { id: 'finale', name: '最終決戦', taunt: '逃走、分身、反転、割り込み！ 全部まとめて、これで最後です！！' },
 ]

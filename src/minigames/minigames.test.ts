@@ -92,9 +92,9 @@ describe('ハイスコア', () => {
 describe('絶対押すなボタン', () => {
   const noop = () => {}
   const html = (id: StageId) => renderToStaticMarkup(createElement(STAGE_VIEWS[id], { onPass: noop, onFail: noop, onFlip: noop }))
-  it('全20ステージ。同じステージは2度出ず、最後は最終決戦', () => {
-    expect(STAGES).toHaveLength(20)
-    expect(new Set(STAGES.map(({ id }) => id)).size).toBe(20)
+  it('全22ステージ。同じステージは2度出ず、最後は最終決戦', () => {
+    expect(STAGES).toHaveLength(22)
+    expect(new Set(STAGES.map(({ id }) => id)).size).toBe(22)
     expect(STAGES.at(-1)!.id).toBe('finale')
   })
   it('どのステージも、始まった時に押せるものがある', () => {
@@ -109,7 +109,7 @@ describe('絶対押すなボタン', () => {
     }
   })
   it('トロフィーは、完全制覇した人の受付にだけ飾られる', () => {
-    const lobby = (best: number) => renderToStaticMarkup(createElement(ForbiddenGame, { best, onRecord: noop }))
+    const lobby = (best: number) => renderToStaticMarkup(createElement(ForbiddenGame, { best, onRecord: noop, onCloseTrap: noop }))
     expect(lobby(0)).not.toContain('UI完全制覇トロフィー')
     expect(lobby(90_000)).toContain('UI完全制覇トロフィー')
   })

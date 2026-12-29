@@ -1,4 +1,4 @@
-import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { isMuted, sfx } from '../fx/sound'
 import { AngryFace } from './AngryFace'
 import { place, RedButton, shuffled, type Spot, type StageProps, SystemDialog, useHold } from './ForbiddenParts'
@@ -33,29 +33,49 @@ export function WordTrap({ onPass, onFail }: StageProps) {
 }
 
 const MASH = 10
+/** この回数を押した瞬間に、横から「押せ！！」が飛んできて、本物にかぶさる */
+const AMBUSH_AT = 7
+/** 割り込みの段階ごとの長さ（ミリ秒）。飛んでくる → かぶさる → 引っこむ */
+const AMBUSH_MS = { flying: 130, covering: 1500, leaving: 800 }
 /** ちょうど10回で止まる。途中で休むと数え直し、11回目で爆発する */
 export function MashStop({ onPass, onFail }: StageProps) {
   const [count, setCount] = useState(0)
   const [slow, setSlow] = useState(false)
+  const [ambush, setAmbush] = useState<keyof typeof AMBUSH_MS | null>(null)
+  const [side, setSide] = useState(1)
   useEffect(() => {
-    if (count === 0) return
+    if (!ambush) return
+    const timer = setTimeout(() => setAmbush(ambush === 'flying' ? 'covering' : ambush === 'covering' ? 'leaving' : null), AMBUSH_MS[ambush])
+    return () => clearTimeout(timer)
+  }, [ambush])
+  useEffect(() => {
+    // 割り込まれている間は、休んだことにしない
+    if (count === 0 || ambush) return
     const timer = setTimeout(
       () => {
         if (count === MASH) return onPass()
         setCount(0)
         setSlow(true)
       },
-      count === MASH ? 1400 : 1100,
+      count === MASH ? 1400 : count === AMBUSH_AT ? 2500 : 1100,
     )
     return () => clearTimeout(timer)
-  }, [count])
+  }, [count, ambush])
   const press = () => {
+    // かぶさっている間は、キーで本物を押しても同じ。飛んでくる途中と、引っこむ途中は数えない
+    if (ambush === 'covering') return onFail('連打に夢中で『押せ』を押したな！ 即アウト！')
+    if (ambush) return
     if (count === MASH) {
       sfx.hurt(0, 20)
       return onFail(`${MASH}回と言ったのに、${MASH + 1}回目！ ドカーン！`)
     }
     sfx.hit(0, 5)
     setCount(count + 1)
+    if (count + 1 === AMBUSH_AT) {
+      sfx.snap(0)
+      setSide(Math.random() < 0.5 ? 1 : -1)
+      setAmbush('flying')
+    }
   }
   return (
     <>
@@ -64,6 +84,11 @@ export function MashStop({ onPass, onFail }: StageProps) {
       <RedButton size={9} onClick={press}>
         {count === 0 ? '連打しろ' : count <= 5 ? `${count}回` : 'もっと！！'}
       </RedButton>
+      {ambush && (
+        <RedButton size={9.6} className="nope-ambush" data-leaving={ambush === 'leaving' || undefined} style={{ '--from': `${side * 48}rem` } as CSSProperties} onClick={press}>
+          {ambush === 'leaving' ? <span className="text-base">ちっ、気づかれたか…</span> : '押せ！！'}
+        </RedButton>
+      )}
     </>
   )
 }

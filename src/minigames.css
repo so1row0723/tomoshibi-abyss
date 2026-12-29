@@ -532,6 +532,82 @@
   line-height: 1.05rem;
 }
 
+/* 7回目に、横から飛んできてかぶさる「押せ！！」 */
+.nope-ambush {
+  z-index: 1;
+  animation: nope-ambush 0.13s linear;
+}
+@keyframes nope-ambush {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+.nope-ambush[data-leaving] {
+  pointer-events: none;
+  animation: nope-ambush-out 0.8s ease-in forwards;
+}
+@keyframes nope-ambush-out {
+  50% {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--from));
+  }
+}
+.nope-quiz {
+  position: absolute;
+  inset: 29% 0.75rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.4rem;
+}
+.nope-quiz-text {
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.5;
+}
+.nope-choice {
+  min-width: 0;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  padding: 0.55rem 0.4rem;
+  color: #1a1420;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+.nope-barrage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* 遊んでいる間だけの、右上のボタン。逃げる「閉じる」と、すり替わった「おせ！！！」 */
+.runaway-close,
+.bait-close {
+  flex: none;
+  padding: 0.35rem 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.runaway-close {
+  z-index: 5;
+  background: #14202e;
+  transition: translate 0.14s ease-out;
+}
+.bait-close {
+  border: 2px solid #7c0f12;
+  color: #fff;
+  background: linear-gradient(#ff6a5c, #c81a17);
+  font-weight: 900;
+}
+
 /* ---------- タイトルに戻るボタン ---------- */
 .house-exit {
   position: absolute;
